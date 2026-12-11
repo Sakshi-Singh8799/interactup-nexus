@@ -1,112 +1,298 @@
-/* ROYAL REFRESH */
-body { font-size: 16px; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InteractUp | Nexus</title>
+<meta name="theme-color" content="#080d20">
 
-.navlinks a {
-  font-size: .76rem;
-  padding: 10px 9px;
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#080d20;
+  --panel:#101a35;
+  --panel2:#172443;
+  --gold:#e8c878;
+  --gold2:#fff0b7;
+  --blue:#55caff;
+  --text:#f5f2e9;
+  --muted:#aebbd2;
+  --green:#45e69a;
 }
 
-.navlinks a .nav-emoji {
-  font-size: 1rem;
-  margin-right: 5px;
-  vertical-align: -1px;
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
 }
 
-.section-head p,
-.card-body p,
-.panel p,
-.panel li,
-.lead {
-  font-size: 1.02rem;
-  line-height: 1.8;
+html { scroll-behavior:smooth; }
+
+body {
+  background:
+    radial-gradient(ellipse at top,#1a2850 0%,#080d20 55%,#050914 100%);
+  color:var(--text);
+  font-family:'Poppins',sans-serif;
+  overflow-x:hidden;
 }
 
-.stat span { font-size: .76rem; }
-.stat strong:empty { display: none; }
+button,a { font:inherit; }
+a { color:inherit; text-decoration:none; }
 
-/* Additional royal palettes */
-[data-theme=ruby] {
-  --bg:#260b20; --bg2:#4a1737;
-  --panel:rgba(79,25,57,.86); --panel2:#672448;
-  --gold:#f0a6b7; --gold2:#ffe0e7;
-  --line:rgba(240,166,183,.38);
-}
-
-[data-theme=teal] {
-  --bg:#062326; --bg2:#10454a;
-  --panel:rgba(15,69,73,.86); --panel2:#176066;
-  --gold:#e4c875; --gold2:#fff0bf;
-  --line:rgba(228,200,117,.38);
-}
-
-[data-theme=obsidian] {
-  --bg:#17171c; --bg2:#30242b;
-  --panel:rgba(54,42,49,.88); --panel2:#4a3540;
-  --gold:#d7a18b; --gold2:#ffe1d1;
-  --line:rgba(215,161,139,.38);
-}
-
-[data-theme=ivory] {
-  --bg:#292316; --bg2:#55472d;
-  --panel:rgba(92,77,48,.88); --panel2:#76613a;
-  --gold:#ead8a4; --gold2:#fff6d8;
-  --line:rgba(234,216,164,.4);
-}
-
-/* WhatsApp and LinkedIn left-side icons */
-.social-rail {
+#intro {
   position:fixed;
-  left:12px;
-  top:42%;
-  z-index:55;
-  display:grid;
-  gap:10px;
-}
-
-.social-rail a {
-  width:48px;
-  height:48px;
-  display:grid;
-  place-items:center;
-  border:1px solid var(--line);
-  border-radius:14px;
-  background:var(--panel);
-  box-shadow:var(--shadow);
-  transition:.25s;
-}
-
-.social-rail a:hover {
-  transform:translateX(5px) scale(1.06);
-}
-
-.social-rail svg {
-  width:25px;
-  height:25px;
-}
-
-/* Live notices chamber */
-.notice-board {
-  margin:55px auto 35px;
-  padding:clamp(20px,3vw,34px);
-  border:1px solid var(--gold);
-  border-radius:22px;
-  background:linear-gradient(135deg,var(--panel),var(--bg2));
-  box-shadow:0 20px 70px #0005;
-}
-
-.notice-head {
+  inset:0;
+  z-index:9999;
   display:flex;
-  justify-content:space-between;
-  align-items:flex-end;
-  gap:15px;
-  flex-wrap:wrap;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  background:radial-gradient(circle,#1a315d,#080d20 65%);
+  transition:opacity 1s ease,visibility 1s ease;
 }
 
-.notice-kicker {
+#intro.hide {
+  opacity:0;
+  visibility:hidden;
+}
+
+.intro-logo {
+  font-family:'Cinzel',serif;
+  font-size:clamp(30px,7vw,65px);
+  font-weight:800;
+  letter-spacing:5px;
+  color:var(--gold2);
+  text-shadow:0 0 25px #d5ad54;
+}
+
+.intro-logo span { color:#55caff; }
+
+.intro-sub {
+  color:#d4d9e9;
+  letter-spacing:5px;
+  font-size:11px;
+  margin-top:10px;
+}
+
+#intro-globe {
+  width:min(75vw,440px);
+  height:min(75vw,440px);
+  margin:10px 0;
+  position:relative;
+}
+
+#intro-globe canvas,
+#hero-globe canvas {
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+.enter-btn {
+  border:1px solid var(--gold);
+  background:linear-gradient(120deg,#b88a36,#f6df9c,#a97825);
+  color:#11172b;
+  padding:13px 30px;
+  border-radius:30px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 0 25px #d6ae5a55;
+}
+
+header {
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:#080d20eF;
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid #d6b45a35;
+}
+
+.navbar {
+  max-width:1250px;
+  margin:auto;
+  padding:15px 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+
+.brand {
+  font-family:'Cinzel',serif;
+  color:var(--gold2);
+  font-size:22px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+
+.brand span { color:var(--blue); }
+
+.nav-links {
+  display:flex;
+  flex-wrap:wrap;
+  gap:18px;
+  font-size:12px;
+  color:var(--muted);
+}
+
+.nav-links a:hover { color:var(--gold2); }
+
+.hero {
+  max-width:1250px;
+  margin:auto;
+  padding:65px 5% 80px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  align-items:center;
+  gap:25px;
+  min-height:620px;
+}
+
+.eyebrow {
   color:var(--gold);
-  font-size:.72rem;
-  font-weight:900;
-  letter-spacing:.2em;
+  letter-spacing:4px;
+  font-size:11px;
+  margin-bottom:18px;
+}
+
+.hero h1 {
+  font-family:'Cinzel',serif;
+  font-size:clamp(36px,5vw,65px);
+  line-height:1.15;
+  margin-bottom:20px;
+}
+
+.hero h1 span {
+  color:var(--gold2);
+  text-shadow:0 0 25px #d5ad5455;
+}
+
+.hero p {
+  color:var(--muted);
+  line-height:1.9;
+  max-width:520px;
+  font-size:14px;
+}
+
+.hero-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:28px;
+}
+
+.primary-btn,.secondary-btn {
+  padding:12px 22px;
+  border-radius:30px;
+  cursor:pointer;
+  font-size:12px;
+  font-weight:700;
+}
+
+.primary-btn {
+  border:0;
+  color:#10172b;
+  background:linear-gradient(120deg,#b88a36,#f6df9c);
+}
+
+.secondary-btn {
+  color:var(--gold2);
+  border:1px solid #d6b45a88;
+  background:transparent;
+}
+
+.globe-frame {
+  position:relative;
+  width:100%;
+  max-width:520px;
+  aspect-ratio:1;
+  margin:auto;
+}
+
+#hero-globe {
+  width:100%;
+  height:100%;
+  position:relative;
+}
+
+.section {
+  max-width:1250px;
+  margin:auto;
+  padding:65px 5%;
+}
+
+.section-heading {
+  text-align:center;
+  margin-bottom:35px;
+}
+
+.section-heading small {
+  color:var(--gold);
+  letter-spacing:4px;
+  font-size:10px;
+}
+
+.section-heading h2 {
+  font-family:'Cinzel',serif;
+  font-size:clamp(25px,4vw,38px);
+  color:var(--gold2);
+  margin-top:10px;
+}
+
+.section-heading p {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:10px;
+}
+
+.card-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+}
+
+.royal-card {
+  background:linear-gradient(145deg,#172443dd,#0e1830ee);
+  border:1px solid #d6b45a38;
+  border-radius:18px;
+  padding:25px;
+  min-height:155px;
+  transition:.3s;
+  box-shadow:0 12px 35px #0003;
+}
+
+.royal-card:hover {
+  transform:translateY(-5px);
+  border-color:var(--gold);
+  box-shadow:0 12px 35px #d6b45a18;
+}
+
+.card-icon {
+  font-size:28px;
+  margin-bottom:12px;
+}
+
+.royal-card h3 {
+  font-family:'Cinzel',serif;
+  font-size:16px;
+  color:var(--gold2);
+  margin-bottom:8px;
+}
+
+.royal-card p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+}
+
+.card-link {
+  display:inline-block;
+  color:var(--blue);
+  font-size:11px;
+  margin-top:15px;
 }
 
 .notice-list {
@@ -114,347 +300,275 @@ body { font-size: 16px; }
   gap:12px;
 }
 
-.notice-item {
-  padding:17px;
-  border:1px solid var(--line);
-  border-radius:13px;
-  background:#080d1dcc;
-  display:grid;
-  grid-template-columns:1fr auto;
+.notice {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
   gap:12px;
-}
-
-.notice-item h3 { color:var(--gold2); }
-
-.notice-item p {
-  color:var(--muted);
-  line-height:1.65;
-}
-
-.live-dot {
-  display:inline-block;
-  width:9px;
-  height:9px;
-  border-radius:50%;
-  background:#28d66f;
-  box-shadow:0 0 0 4px #28d66f22,0 0 14px #28d66f;
-  margin-right:8px;
-}
-
-.notice-form {
-  margin-top:22px;
   padding:18px;
-  border:1px dashed var(--gold);
-  border-radius:14px;
+  background:#111d39;
+  border:1px solid #d6b45a35;
+  border-radius:13px;
 }
 
-.notice-form summary {
-  cursor:pointer;
+.notice h3 {
   color:var(--gold2);
-  font-weight:900;
+  font-size:14px;
 }
 
-.notice-form-grid {
+.notice p {
+  color:var(--muted);
+  font-size:11px;
+  margin-top:5px;
+}
+
+.live {
+  color:var(--green);
+  font-size:11px;
+  white-space:nowrap;
+}
+
+.live::before {
+  content:"";
+  display:inline-block;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--green);
+  margin-right:7px;
+  box-shadow:0 0 10px var(--green);
+}
+
+footer {
+  border-top:1px solid #d6b45a35;
+  padding:35px 5%;
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.social {
+  position:fixed;
+  left:12px;
+  top:45%;
+  z-index:90;
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px;
-  margin-top:15px;
 }
 
-.notice-form-grid .wide { grid-column:1/-1; }
+.social a {
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:#172443;
+  border:1px solid #d6b45a55;
+  font-size:17px;
+}
 
-@media(max-width:700px) {
-  .social-rail {
-    left:7px;
-    top:auto;
-    bottom:90px;
-    display:flex;
+@media(max-width:800px) {
+  .hero {
+    grid-template-columns:1fr;
+    text-align:center;
+    padding-top:45px;
   }
-  .social-rail a { width:42px;height:42px; }
-  .notice-item { grid-template-columns:1fr; }
-  .notice-form-grid { grid-template-columns:1fr; }
+  .hero p { margin:auto; }
+  .hero-actions { justify-content:center; }
+  .globe-frame { max-width:390px; }
+  .card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .nav-links { display:none; }
 }
 
-<nav class="navlinks" id="navlinks">
-  <a href="#home">🏕️ BASECAMP</a>
-  <a href="#scholars">🎓 SCHOLARS</a>
-  <a href="#competitions">🏆 COMPETITIONS</a>
-  <a href="#projects">🛠️ LIVE PROJECTS</a>
-  <a href="#voice">🎙️ VOICE THRONE</a>
-  <a href="#orbit">🪐 FIND YOUR ORBIT</a>
-  <a href="#opportunity-board">✨ OPPORTUNITIES</a>
-  <a href="#newsroom">📜 ROYAL HERALD</a>
-  <a href="#notes">📝 NOTES</a>
-  <a href="#directory">🗂️ DIRECTORY</a>
-  <a href="#members">🔐 MEMBERS' GATE</a>
-</nav>
+@media(max-width:480px) {
+  .card-grid { grid-template-columns:1fr; }
+  .section { padding:48px 5%; }
+  .brand { font-size:18px; }
+}
+</style>
+</head>
 
-<div class="stats">
-  <div class="stat">
-    <strong></strong>
-    <span>🏆 ACTIVE COMPETITIONS</span>
-  </div>
-  <div class="stat">
-    <strong></strong>
-    <span>✨ SHOWCASE STORIES</span>
-  </div>
-  <div class="stat">
-    <strong></strong>
-    <span>🎓 LEARNING PATHS</span>
-  </div>
-  <div class="stat">
-    <strong>∞</strong>
-    <span>🌟 WAYS TO GROW</span>
-  </div>
+<body>
+
+<div id="intro">
+  <div class="intro-logo">INTERACT<span>UP</span></div>
+  <div class="intro-sub">CONNECT • CREATE • GROW</div>
+  <div id="intro-globe"></div>
+  <button class="enter-btn" onclick="enterWebsite()">
+    ENTER THE NEXUS ✦
+  </button>
 </div>
 
-document.getElementById("countCompetitions").textContent = "";
-document.getElementById("countShowcase").textContent = "";
+<header>
+  <nav class="navbar">
+    <a class="brand" href="#home">INTERACT<span>UP</span></a>
+    <div class="nav-links">
+      <a href="#basecamp">Basecamp</a>
+      <a href="#scholars">Scholars</a>
+      <a href="#competitions">Competitions</a>
+      <a href="#projects">Live Projects</a>
+      <a href="#notices">Notices</a>
+      <a href="#community">Community</a>
+    </div>
+  </nav>
+</header>
 
-<!-- LEFT SOCIAL ICONS -->
-<div class="social-rail">
-
-  <a href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0"
-     target="_blank" rel="noopener" title="Join WhatsApp">
-
-    <svg viewBox="0 0 32 32">
-      <path fill="#25D366"
-      d="M16 3a12.8 12.8 0 0 0-11 19.3L3.4 29l6.9-1.8A13 13 0 1 0 16 3Z"/>
-      <path fill="#fff"
-      d="M22.8 19.2c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.7.2s-.8 1.1-1 1.3-.4.2-.7.1a9.2 9.2 0 0 1-2.7-1.7 10 10 0 0 1-1.9-2.4c-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6s-.7-1.8-1-2.5c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.8s1.2 3.2 1.4 3.4c.2.2 2.4 3.7 5.9 5.1.8.4 1.5.6 2 .7.8.3 1.6.2 2.2.1.7-.1 2-.8 2.3-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.6-.4Z"/>
-    </svg>
-  </a>
-
-  <a href="https://www.linkedin.com/company/interactup/"
-     target="_blank" rel="noopener" title="Follow LinkedIn">
-
-    <svg viewBox="0 0 32 32">
-      <rect x="2" y="2" width="28" height="28"
-      rx="4" fill="#0A66C2"/>
-      <path fill="#fff"
-      d="M9 12h4v12H9zm2-6a2.3 2.3 0 1 1 0 4.6A2.3 2.3 0 0 1 11 6m4 6h3.8v1.6h.1a4.2 4.2 0 0 1 3.8-2c4 0 4.8 2.6 4.8 6V24h-4v-5.7c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1V24H15z"/>
-    </svg>
-  </a>
-
+<div class="social">
+  <a href="https://www.whatsapp.com/" target="_blank" aria-label="WhatsApp">☏</a>
+  <a href="https://www.linkedin.com/" target="_blank" aria-label="LinkedIn">in</a>
 </div>
 
-<!-- ROYAL NOTICE CHAMBER -->
-<section class="wrap notice-board" id="live-notices">
+<main id="home">
 
-  <div class="notice-head">
-    <div>
-      <div class="notice-kicker">✦ THE ROYAL NOTICE CHAMBER</div>
-      <h2>LIVE NOTICES & COMPETITION CALLS</h2>
-      <p>Fresh calls, clear guidelines and next steps.
-      Keep your eyes on the opportunity.</p>
+<section class="hero">
+  <div>
+    <div class="eyebrow">WELCOME TO YOUR NEXT CHAPTER</div>
+    <h1>Find Your<br><span>Orbit.</span></h1>
+    <p>
+      A royal space for ambitious minds. Discover opportunities,
+      build meaningful connections, showcase your talent and
+      grow together with the InteractUp community.
+    </p>
+    <div class="hero-actions">
+      <a href="#basecamp"><button class="primary-btn">EXPLORE NEXUS ✦</button></a>
+      <a href="#notices"><button class="secondary-btn">LATEST NOTICES</button></a>
     </div>
-    <span class="tag">UPDATED BY THE TEAM</span>
   </div>
 
-  <div class="notice-list" id="noticeList"></div>
-
-  <details class="notice-form">
-    <summary>＋ ADD A NOTICE / COMPETITION DETAILS</summary>
-
-    <div class="notice-form-grid">
-
-      <div>
-        <label>Notice or competition title</label>
-        <input class="field" id="noticeTitle"
-        placeholder="Competition name">
-      </div>
-
-      <div>
-        <label>Status</label>
-        <select class="field" id="noticeStatus">
-          <option value="live">Live now</option>
-          <option value="upcoming">Upcoming</option>
-          <option value="closed">Closed</option>
-        </select>
-      </div>
-
-      <div>
-        <label>Deadline / important date</label>
-        <input class="field" id="noticeDeadline"
-        placeholder="Enter deadline">
-      </div>
-
-      <div>
-        <label>Official details / Google Form URL</label>
-        <input class="field" id="noticeLink"
-        type="url" placeholder="https://...">
-      </div>
-
-      <div class="wide">
-        <label>Information and competition guidelines</label>
-        <textarea class="field" id="noticeGuidelines"
-        rows="4"
-        placeholder="Eligibility, rounds, rules, documents and submission steps..."></textarea>
-      </div>
-
-      <div class="wide">
-        <button class="btn primary" type="button"
-        id="publishNotice">
-          PUBLISH NOTICE
-        </button>
-      </div>
-
-    </div>
-  </details>
+  <div class="globe-frame">
+    <div id="hero-globe"></div>
+  </div>
 </section>
 
-<option value="ruby">Ruby & Champagne</option>
-<option value="teal">Peacock Teal & Gold</option>
-<option value="obsidian">Obsidian & Rose Gold</option>
-<option value="ivory">Ivory & Antique Gold</option>
+<section class="section" id="basecamp">
+  <div class="section-heading">
+    <small>YOUR STARTING POINT</small>
+    <h2>🏰 Basecamp</h2>
+    <p>Everything you need to begin your journey.</p>
+  </div>
+  <div class="card-grid">
+    <article class="royal-card">
+      <div class="card-icon">🏆</div>
+      <h3>Active Competitions</h3>
+      <p>Explore competitions, challenges and upcoming events.</p>
+      <a class="card-link" href="#competitions">Explore →</a>
+    </article>
+    <article class="royal-card">
+      <div class="card-icon">🌟</div>
+      <h3>Showcase Stories</h3>
+      <p>Celebrate achievements, projects and inspiring journeys.</p>
+      <a class="card-link" href="#showcase">Discover →</a>
+    </article>
+    <article class="royal-card">
+      <div class="card-icon">📚</div>
+      <h3>Learning Paths</h3>
+      <p>Find resources and learning opportunities to grow.</p>
+      <a class="card-link" href="#scholars">Start learning →</a>
+    </article>
+  </div>
+</section>
 
-/* ROYAL NOTICE CHAMBER */
+<section class="section" id="scholars">
+  <div class="section-heading">
+    <small>LEARN AND LEAD</small>
+    <h2>🎓 Scholars</h2>
+    <p>Knowledge is your greatest advantage.</p>
+  </div>
+  <div class="card-grid">
+    <article class="royal-card">
+      <div class="card-icon">📖</div>
+      <h3>Learning Library</h3>
+      <p>Explore study material, useful resources and guides.</p>
+    </article>
+    <article class="royal-card">
+      <div class="card-icon">🎤</div>
+      <h3>Voice Throne</h3>
+      <p>Practice speaking and build your confidence.</p>
+    </article>
+    <article class="royal-card">
+      <div class="card-icon">📝</div>
+      <h3>Royal Notes</h3>
+      <p>Keep your ideas, notes and important thoughts together.</p>
+    </article>
+  </div>
+</section>
 
-(() => {
-  const key = "interactupRoyalNoticesV1";
+<section class="section" id="competitions">
+  <div class="section-heading">
+    <small>MAKE YOUR MARK</small>
+    <h2>🏆 Competitions</h2>
+    <p>Turn your ideas into achievements.</p>
+  </div>
+  <div class="card-grid">
+    <article class="royal-card">
+      <div class="card-icon">🚀</div>
+      <h3>Find Your Orbit</h3>
+      <p>Discover opportunities that match your ambitions.</p>
+    </article>
+    <article class="royal-card">
+      <div class="card-icon">💼</div>
+      <h3>Opportunities</h3>
+      <p>Find internships, programs and exciting challenges.</p>
+    </article>
+    <article class="royal-card">
+      <div class="card-icon">📢</div>
+      <h3>Royal Herald</h3>
+      <p>Stay updated with community announcements.</p>
+    </article>
+  </div>
+</section>
 
-  const $ = id => document.getElementById(id);
+<section class="section" id="projects">
+  <div class="section-heading">
+    <small>BUILD SOMETHING GREAT</small>
+    <h2>⚙️ Live Projects</h2>
+    <p>Collaborate, experiment and create.</p>
+  </div>
+  <div class="card-grid">
+    <article class="royal-card">
+      <div class="card-icon">🧩</div>
+      <h3>Project Hub</h3>
+      <p>A space to discover and develop collaborative projects.</p>
+    </article>
+    <article class="royal-card" id="showcase">
+      <div class="card-icon">✨</div>
+      <h3>Showcase</h3>
+      <p>Present your work and celebrate your progress.</p>
+    </article>
+    <article class="royal-card" id="community">
+      <div class="card-icon">🤝</div>
+      <h3>Community</h3>
+      <p>Meet people, exchange ideas and grow together.</p>
+    </article>
+  </div>
+</section>
 
-  const escapeHTML = value =>
-    String(value ?? "").replace(/[&<>"']/g, c => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[c]));
+<section class="section" id="notices">
+  <div class="section-heading">
+    <small>STAY INFORMED</small>
+    <h2>📜 Royal Notice Chamber</h2>
+    <p>Important announcements from the InteractUp kingdom.</p>
+  </div>
+  <div class="notice-list" id="notice-list">
+    <article class="notice">
+      <div>
+        <h3>Welcome to InteractUp Nexus</h3>
+        <p>Stay tuned for new competitions and community updates.</p>
+      </div>
+      <span class="live">LIVE</span>
+    </article>
+  </div>
+</section>
 
-  const initialNotices = [
-    {
-      title: "Welcome to the Royal Notice Chamber",
-      status: "live",
-      deadline: "Ongoing",
-      link: "",
-      guidelines:
-        "The team can publish verified competition calls, eligibility details, deadlines, rounds, submission instructions and official application links here."
-    },
-    {
-      title: "Read the guidelines before applying",
-      status: "upcoming",
-      deadline: "Before applying",
-      link: "",
-      guidelines:
-        "Check eligibility, team-size rules, submission format, evaluation criteria and deadlines carefully. Always use the official application form."
-    }
-  ];
+</main>
 
-  let notices;
-
-  try {
-    notices = JSON.parse(localStorage.getItem(key) || "null")
-      || initialNotices;
-  } catch {
-    notices = initialNotices;
-  }
-
-  const list = $("noticeList");
-
-  function renderNotices() {
-    if (!list) return;
-
-    list.innerHTML = notices.map((n, i) => `
-      <article class="notice-item">
-        <div>
-          <div class="notice-meta">
-            ${n.status === "live"
-              ? '<span class="live-dot"></span>LIVE NOW'
-              : n.status === "closed"
-              ? "CLOSED"
-              : "UPCOMING"}
-            · ${escapeHTML(n.deadline || "Date to be announced")}
-          </div>
-
-          <h3>${escapeHTML(n.title)}</h3>
-
-          <p>${escapeHTML(n.guidelines)}</p>
-
-          <div class="notice-actions">
-            ${n.link ? `
-              <a class="btn primary"
-                 href="${escapeHTML(n.link)}"
-                 target="_blank"
-                 rel="noopener">
-                 FULL DETAILS / APPLY ↗
-              </a>` : ""}
-
-            <button class="btn"
-              type="button"
-              data-guideline="${i}">
-              READ GUIDELINES
-            </button>
-          </div>
-        </div>
-
-        <span class="tag">
-          ${n.status === "live"
-            ? "● LIVE"
-            : n.status === "closed"
-            ? "ARCHIVED"
-            : "COMING SOON"}
-        </span>
-      </article>
-    `).join("");
-
-    list.querySelectorAll("[data-guideline]")
-      .forEach(button => {
-        button.addEventListener("click", () => {
-          const n = notices[Number(button.dataset.guideline)];
-
-          alert(
-            n.title + "\n\n" +
-            n.guidelines +
-            (n.deadline ? "\n\nDate: " + n.deadline : "")
-          );
-        });
-      });
-  }
-
-  $("publishNotice")?.addEventListener("click", () => {
-
-    const title = $("noticeTitle").value.trim();
-    const status = $("noticeStatus").value;
-    const deadline = $("noticeDeadline").value.trim();
-    const link = $("noticeLink").value.trim();
-    const guidelines = $("noticeGuidelines").value.trim();
-
-    if (!title || !guidelines) {
-      alert("Please enter a title and competition guidelines.");
-      return;
-    }
-
-    if (link && !/^https?:\/\//i.test(link)) {
-      alert("Please enter a valid URL beginning with https://");
-      return;
-    }
-
-    notices.unshift({
-      title,
-      status,
-      deadline,
-      link,
-      guidelines
-    });
-
-    try {
-      localStorage.setItem(key, JSON.stringify(notices));
-    } catch (error) {}
-
-    renderNotices();
-
-    [
-      "noticeTitle",
-      "noticeDeadline",
-      "noticeLink",
-      "noticeGuidelines"
-    ].forEach(id => $(id).value = "");
-
-    $("noticeStatus").value = "live";
-  });
-
-  renderNotices();
-})();
+<footer>
+  <div class="brand">INTERACT<span>UP</span></div>
+  <p style="margin-top:10px">
+    Connect • Create • Grow
+  </p>
+  <p style="margin-top:8px">© 2026 InteractUp Nexus</p>
+</footer>
+</body>
+</html>
