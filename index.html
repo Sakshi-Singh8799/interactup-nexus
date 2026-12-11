@@ -1,71 +1,31 @@
-Option
-Feeling
-Emoji
-Basecamp (recommended)
-Start of a journey
-🏕️
-Gateway
-Entrance to opportunities
-🚪
-Ignition
-Energy and momentum
-🔥
-The Launch Deck
-Takeoff and ambition
-🚀
-New tagline
-The tagline rests on a classical Sanskrit proverb, Udyamena hi sidhyanti karyani, na manorathaih: tasks are achieved by effort, not by wishing. It is often linked to the Hitopadesha. It keeps the context of the original line (start now, greatness follows) with new words and grammar, and the English wording is original.
-1.  Wishing wins nothing. Begin, and the road begins to build itself. (recommended)
-2.  Nobody arrives ready. Greatness is what remains of those who began.
-3.  Effort opens every door that wishing only admires.
-4.  Take the first step; the rest of the path is made of footprints.
-Name to replace "Find your circle"
-Use Find Your Orbit for the button that matches visitors to a program.
-Option
-Feeling
-Emoji
-Find Your Orbit (recommended)
-Belonging to a larger system
-🪐
-Meet Your Tribe
-Warm and community-first
-🤝
-Join a Constellation
-Connected stars, a shared pattern
-✨
-Spot Your Squad
-Playful and team-oriented
-🎯
-Buttons with logos
-Both buttons get an emoji and the platform logo, drawn in the page code. The real links are still needed.
-Button
-Label
-Emoji
-Needs
-WhatsApp
-Join the Official WhatsApp Community
-💬
-Official group link
-LinkedIn
-Follow us on LinkedIn
-💼
-LinkedIn page link
-About text: rhymes and punchy copy
-This sample turns the InteractUp description into rhymes and idioms. It uses only facts already provided: a national-level NGO, competitions, leadership programs, entrepreneurship initiatives and international youth summits.
-Learn it. Lead it. Launch it.
-From campus halls to national calls, InteractUp is the stage where young India stands tall.
-Competitions that test you. Leadership that shapes you. Summits that send your voice across borders.
-Where talent meets the table, ideas find their feet, and one bold start becomes a national beat.
-Students, colleges, companies, communities: when they join hands, change is no longer a dream, it is a team.
-3D and animation plan
-The site opens with a 3D scene and turns scrolling into a story.
-• 3D hero: a glowing, rotating globe of people-dots linked by light arcs, with India lit up. It tilts with the mouse or phone.
-• Floating 3D cards that tilt and layer as the visitor scrolls.
-• Story scroll: Learn, Compete, Lead, Network, each with an animated scene.
-• Photo layers that drift at different depths.
-Photos cannot be downloaded or created in this session. Use real photos from InteractUp events (most authentic), or royalty-free Unsplash photos linked by web address, which can break over time.
-What is still needed
-[ ] Your picks for the home name, tagline and "Find your circle" word, or ask for my choices
-[ ] The InteractUp logo as an image file (PNG)
-[ ] The official WhatsApp community link and the LinkedIn page link
-[ ] Photos: your own from events, or Unsplash links
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>InteractUp Base Camp 3D</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#050014;color:#fff;text-align:center;overflow-x:hidden}
+.top{padding:14px;background:#000;border-bottom:2px solid gold;font-weight:900}.top span{color:gold}
+.hero{margin:16px;padding:22px;border:2px solid gold;border-radius:24px;background:linear-gradient(135deg,#1A0B2E,#2D0A4E)}
+.cube{width:90px;height:90px;margin:0 auto 14px;position:relative;transform-style:preserve-3d;animation:s 6s linear infinite}
+.cube div{position:absolute;width:90px;height:90px;display:grid;place-items:center;font-size:40px;border:2px solid gold;background:#7C3AED}
+.cube div:nth-child(1){transform:translateZ(45px)}.cube div:nth-child(2){transform:rotateY(90deg) translateZ(45px)}.cube div:nth-child(3){transform:rotateY(180deg) translateZ(45px)}
+@keyframes s{from{transform:rotateX(0) rotateY(0)}to{transform:rotateX(360deg) rotateY(360deg)}}
+h1{font-size:28px}h1 span{color:gold}.sans{color:gold;font-size:20px;margin:10px 0}
+.btn{padding:12px 18px;border:none;border-radius:30px;font-weight:900;margin:5px}.gold{background:gold}.green{background:#25D366}.blue{background:#0A66C2;color:#fff}
+.card{background:#fff;color:#111;padding:16px;border-radius:16px;margin:12px;transition:.3s}.card:hover{transform:rotateY(15deg) scale(1.05)}
+input,select{width:90%;padding:10px;border-radius:10px;border:none;margin:6px}
+</style></head><body>
+<div class="top">✦ INTERACT<span>UP</span> 3D ✦ BASE CAMP</div>
+<div class="hero"><div class="cube"><div>🌍</div><div>🚀</div><div>👑</div></div>
+<h1>Welcome To <span>Base Camp</span> 🏕️</h1>
+<p class="sans">Udyamena Hi Sidhyanti Karyani,<br>Na Manorathaih</p>
+<p><b>Meaning:</b> Tasks are achieved by effort, not by only wishing.</p>
+<p><i>"Nobody arrives ready. Greatness is what remains of those who began."<br>"Take the first step; rest of path is made of footprints."</i></p>
+<p style="margin-top:10px"><b>Learn it. Lead it. Launch it.</b><br>From campus halls to national calls, young India stands tall.</p>
+<button class="btn gold" onclick="document.getElementById('orbit').scrollIntoView({behavior:'smooth'})">🪐 Find Your Orbit</button>
+<a href="https://chat.whatsapp.com/LVXuFXetdjK0S8jAUXOZgh"><button class="btn green">💬 Join WhatsApp</button></a>
+<a href="https://www.linkedin.com/company/interactup/"><button class="btn blue">💼 Follow LinkedIn</button></a>
+</div>
+<div class="card"><h2>🪐 Find Your Orbit</h2><select id="q"><option>Student</option><option>Founder</option><option>Professional</option><option>Artist</option></select><br><button class="btn gold" onclick="document.getElementById('r').innerText='✨ Your Orbit: '+document.getElementById('q').value+' - Start at Base Camp!'">Reveal My Orbit</button><p id="r"></p></div>
+<div class="card"><h2>👩‍🎓 Students</h2><p><i>"Small steps, tall dreams - from shy to shine."</i></p></div>
+<div class="card"><h2>💼 Working Professionals</h2><p><i>"Work is not just a job, it's a ladder to a bigger job."</i></p></div>
+<div class="card"><h2>🚀 Startups & Builders</h2><p><i>"Ideas are seeds, action is water."</i></p></div>
+<div class="card" id="orbit"><h2>🤖 AI Buddy + 🎤 Voice Arena</h2><button class="btn gold" onclick="alert('🎤 Topic: My Dream City - 30 sec, Go!')">🎲 Random Topic</button><p>Streak: <b id="st">0</b> <button class="btn gold" onclick="document.getElementById('st').innerText++">🏆 WIN</button></p></div>
+<p style="padding:16px;opacity:.7">© InteractUp by Sakshi Singh • Udyamena Hi Sidhyanti Karyani</p>
+</body></html>
