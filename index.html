@@ -88,6 +88,15 @@ body{font-size:16px}
 .notice-small{font-size:.78rem;color:var(--muted);line-height:1.5;margin-top:12px}
 @media(max-width:600px){.floating-social{left:6px}.floating-social a{width:40px;height:40px}.notice-form{grid-template-columns:1fr}.notice-form .full{grid-column:auto}}
 
+
+/* IMAGE FIX: show complete photographs without cropping their top or sides. */
+.card img,
+.op-card img,
+.feature-card img {
+  object-fit: contain !important;
+  object-position: center center !important;
+  background: rgba(10, 7, 24, 0.72);
+}
 </style>
 </head>
 <body data-theme="purple" data-mode="night">
