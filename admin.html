@@ -3,15 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>InteractUp - Admin Login</title>
+<title>InteractUp - Admin Dashboard</title>
 <style>
-body{font-family:Arial,sans-serif;background:#0f172a;color:white;display:flex;justify-content:center;align-items:center;height:100vh;margin:0}
-.box{background:#1e293b;padding:30px;border-radius:15px;width:340px;text-align:center}
-button{background:#2563eb;color:white;border:none;padding:12px;width:100%;border-radius:8px;font-size:16px;cursor:pointer;margin-top:15px}
+body{font-family:Arial,sans-serif;background:#0f172a;color:white;margin:0;padding:20px}
+.box{max-width:600px;margin:auto;background:#1e293b;padding:25px;border-radius:15px}
+button{background:#2563eb;color:white;border:none;padding:12px;width:100%;border-radius:8px;font-size:16px;cursor:pointer;margin-top:12px}
 button:hover{background:#1d4ed8}
-input{width:100%;padding:10px;margin-top:10px;border-radius:8px;border:none;box-sizing:border-box}
+.del{background:#dc2626;padding:8px;font-size:13px;margin-top:8px}
+input,select,textarea{width:100%;padding:11px;margin-top:10px;border-radius:8px;border:none;box-sizing:border-box;font-family:Arial}
 .hidden{display:none}
-.card{background:#0f172a;padding:15px;border-radius:10px;margin-top:15px;text-align:left}
+.card{background:#0f172a;padding:15px;border-radius:10px;margin-top:15px}
+small{color:#94a3b8}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.tabs button{width:auto;padding:8px 14px;font-size:13px;background:#334155}
+.tabs button.active{background:#2563eb}
 </style>
 </head>
 <body>
@@ -25,56 +30,94 @@ input{width:100%;padding:10px;margin-top:10px;border-radius:8px;border:none;box-
 <div class="box hidden" id="adminBox">
 <h2>Admin Dashboard</h2>
 <p id="welcome"></p>
-<div class="card">
-<h3>Add New Blog</h3>
-<input id="title" placeholder="Blog Title">
-<input id="link" placeholder="Blog Link / URL">
-<button onclick="addBlog()">Publish Blog</button>
-</div>
-<button onclick="logout()" style="background:#dc2626">Logout</button>
+
+<label>Category</label>
+<select id="category">
+<option value="notice">Live Notice Board</option>
+<option value="competition">Competitions</option>
+<option value="internship">Internships & Opportunities</option>
+<option value="showcase">Showcase</option>
+<option value="volunteering">Volunteering</option>
+<option value="project">Live Projects</option>
+</select>
+
+<input id="title" placeholder="Title - e.g. Hackathon 2026">
+<textarea id="desc" placeholder="Description / Details"></textarea>
+<input id="link" placeholder="Google Form Link / Registration Link">
+<label>Deadline (Optional - Leave empty if no deadline)</label>
+<input id="deadline" type="date">
+<button onclick="publish()">Publish Now</button>
 <p id="status"></p>
+
+<div class="tabs">
+<button onclick="filterList('all',this)" class="active">All</button>
+<button onclick="filterList('notice',this)">Notices</button>
+<button onclick="filterList('competition',this)">Competitions</button>
+<button onclick="filterList('internship',this)">Internships</button>
+<button onclick="filterList('showcase',this)">Showcase</button>
+<button onclick="filterList('volunteering',this)">Volunteering</button>
+<button onclick="filterList('project',this)">Projects</button>
+</div>
+<div id="list"></div>
+<button onclick="logout()" style="background:#dc2626">Logout</button>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBwZadOqb-8DpYFqy6edMsk3MuDdXhHjmE",
-  authDomain: "interactup-e8fad.firebaseapp.com",
-  projectId: "interactup-e8fad",
-  appId: "1:886766041255:web:51a009f57c947d13fb8382",
+  apiKey: "PASTE_API_KEY_HERE",
+  authDomain: "PASTE_AUTH_DOMAIN_HERE",
+  projectId: "PASTE_PROJECT_ID_HERE",
+  appId: "PASTE_APP_ID_HERE"
 };
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
+let allItems = [];
+let currentFilter = 'all';
 
-window.login = async () => {
-  try{ await signInWithPopup(auth, provider); }
-  catch(e){ document.getElementById('msg').innerText = e.message; }
-};
+window.login = async () => { try{ await signInWithPopup(auth, provider);}catch(e){ document.getElementById('msg').innerText=e.message; } };
 window.logout = () => signOut(auth);
-window.addBlog = async () => {
-  const t = document.getElementById('title').value;
-  const l = document.getElementById('link').value;
-  if(!t || !l){ alert("Please fill both fields"); return; }
-  await addDoc(collection(db, "blogs"), { title: t, link: l, date: new Date() });
-  document.getElementById('status').innerText = "Blog Published Successfully!";
-  document.getElementById('title').value=""; document.getElementById('link').value="";
+window.publish = async () => {
+  const category=document.getElementById('category').value;
+  const title=document.getElementById('title').value;
+  const desc=document.getElementById('desc').value;
+  const link=document.getElementById('link').value;
+  const deadline=document.getElementById('deadline').value;
+  if(!title){ alert("Please enter Title"); return; }
+  await addDoc(collection(db,"posts"),{category,title,desc,link,deadline:deadline||"",createdAt:new Date().toISOString()});
+  document.getElementById('status').innerText="Published Successfully! It will show on website.";
+  document.getElementById('title').value=""; document.getElementById('desc').value=""; document.getElementById('link').value=""; document.getElementById('deadline').value="";
+  loadList();
 };
+window.filterList=(f,btn)=>{ currentFilter=f; document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); render(); };
+window.deletePost=async(id)=>{ if(confirm("Delete this post?")){ await deleteDoc(doc(db,"posts",id)); loadList(); } };
 
-onAuthStateChanged(auth, (user) => {
-  if(user){
-    document.getElementById('loginBox').classList.add('hidden');
-    document.getElementById('adminBox').classList.remove('hidden');
-    document.getElementById('welcome').innerText = "Welcome, " + user.displayName;
-  } else {
-    document.getElementById('loginBox').classList.remove('hidden');
-    document.getElementById('adminBox').classList.add('hidden');
-  }
+async function loadList(){
+  const q=query(collection(db,"posts"),orderBy("createdAt","desc"));
+  const snap=await getDocs(q);
+  allItems=[]; snap.forEach(d=>allItems.push({id:d.id,...d.data()})); render();
+}
+function render(){
+  const box=document.getElementById('list'); box.innerHTML="<h3>Published Posts</h3>";
+  const today=new Date().toISOString().slice(0,10);
+  const filtered=allItems.filter(it=>{
+    if(currentFilter!=='all' && it.category!==currentFilter) return false;
+    return true;
+  });
+  if(filtered.length===0){ box.innerHTML+="<p>No posts yet.</p>"; return; }
+  filtered.forEach(it=>{
+    const expired = it.deadline && it.deadline < today;
+    box.innerHTML+=`<div class="card"><small>${it.category} ${expired?' - EXPIRED (Auto Hidden on Website)':''} ${it.deadline?' | Deadline: '+it.deadline:''}</small><h3>${it.title}</h3><p>${it.desc||''}</p>${it.link?`<a href="${it.link}" target="_blank" style="color:#60a5fa">Open Form / Link</a>`:''}<br><button class="del" onclick="deletePost('${it.id}')">Delete</button></div>`;
+  });
+}
+onAuthStateChanged(auth,(user)=>{
+  if(user){ document.getElementById('loginBox').classList.add('hidden'); document.getElementById('adminBox').classList.remove('hidden'); document.getElementById('welcome').innerText="Welcome, "+user.displayName; loadList(); }
+  else{ document.getElementById('loginBox').classList.remove('hidden'); document.getElementById('adminBox').classList.add('hidden'); }
 });
 </script>
 </body>
