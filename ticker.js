@@ -16,7 +16,7 @@ style.textContent = `
 .ticker-wrap{background:#1e40af;color:white;display:flex;align-items:center;overflow:hidden;font-family:Arial,sans-serif;height:38px;font-size:14px}
 .ticker-label{background:#dc2626;padding:10px 14px;font-weight:900;text-transform:uppercase;white-space:nowrap;letter-spacing:1px;font-size:13px;z-index:2}
 .ticker{overflow:hidden;white-space:nowrap;flex:1}
-.ticker-track{display:inline-block;padding-left:100%;animation:tickScroll 75s linear infinite}
+.ticker-track{display:inline-block;padding-left:100%;animation:tickScroll 180s linear infinite}
 .ticker:hover .ticker-track{animation-play-state:paused}
 @keyframes tickScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 .ticker-track a{color:white;text-decoration:none;margin:0 25px;font-weight:600}
