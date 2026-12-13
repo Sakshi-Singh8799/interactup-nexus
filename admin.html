@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InteractUp - Admin Login</title>
+<style>
+body{font-family:Arial,sans-serif;background:#0f172a;color:white;display:flex;justify-content:center;align-items:center;height:100vh;margin:0}
+.box{background:#1e293b;padding:30px;border-radius:15px;width:340px;text-align:center}
+button{background:#2563eb;color:white;border:none;padding:12px;width:100%;border-radius:8px;font-size:16px;cursor:pointer;margin-top:15px}
+button:hover{background:#1d4ed8}
+input{width:100%;padding:10px;margin-top:10px;border-radius:8px;border:none;box-sizing:border-box}
+.hidden{display:none}
+.card{background:#0f172a;padding:15px;border-radius:10px;margin-top:15px;text-align:left}
+</style>
+</head>
+<body>
+<div class="box" id="loginBox">
+<h2>InteractUp Admin</h2>
+<p>Login to manage your website</p>
+<button onclick="login()">Login with Google</button>
+<p id="msg"></p>
+</div>
+
+<div class="box hidden" id="adminBox">
+<h2>Admin Dashboard</h2>
+<p id="welcome"></p>
+<div class="card">
+<h3>Add New Blog</h3>
+<input id="title" placeholder="Blog Title">
+<input id="link" placeholder="Blog Link / URL">
+<button onclick="addBlog()">Publish Blog</button>
+</div>
+<button onclick="logout()" style="background:#dc2626">Logout</button>
+<p id="status"></p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBwZadOqb-8DpYFqy6edMsk3MuDdXhHjmE",
+  authDomain: "interactup-e8fad.firebaseapp.com",
+  projectId: "interactup-e8fad",
+  appId: "1:886766041255:web:51a009f57c947d13fb8382",
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+
+window.login = async () => {
+  try{ await signInWithPopup(auth, provider); }
+  catch(e){ document.getElementById('msg').innerText = e.message; }
+};
+window.logout = () => signOut(auth);
+window.addBlog = async () => {
+  const t = document.getElementById('title').value;
+  const l = document.getElementById('link').value;
+  if(!t || !l){ alert("Please fill both fields"); return; }
+  await addDoc(collection(db, "blogs"), { title: t, link: l, date: new Date() });
+  document.getElementById('status').innerText = "Blog Published Successfully!";
+  document.getElementById('title').value=""; document.getElementById('link').value="";
+};
+
+onAuthStateChanged(auth, (user) => {
+  if(user){
+    document.getElementById('loginBox').classList.add('hidden');
+    document.getElementById('adminBox').classList.remove('hidden');
+    document.getElementById('welcome').innerText = "Welcome, " + user.displayName;
+  } else {
+    document.getElementById('loginBox').classList.remove('hidden');
+    document.getElementById('adminBox').classList.add('hidden');
+  }
+});
+</script>
+</body>
+</html>
