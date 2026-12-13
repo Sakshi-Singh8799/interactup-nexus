@@ -2,10 +2,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebas
 import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "WAHI_API_KEY_JO_ADMIN_ME_HAI",
+  apiKey: "AIzaSyBwZadOqb-8DpYFqy6edMsk3MuDdXhHjmE",
   authDomain: "interactup-e8fad.firebaseapp.com",
   projectId: "interactup-e8fad",
-  appId: "WAHI_APP_ID_JO_ADMIN_ME_HAI"
+  appId: "1:886766041255:web:51a009f57c947d13fb8382",
 };
 
 const app = initializeApp(firebaseConfig);
