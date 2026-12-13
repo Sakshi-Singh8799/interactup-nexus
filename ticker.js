@@ -1,0 +1,51 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "WAHI_API_KEY_JO_ADMIN_ME_HAI",
+  authDomain: "interactup-e8fad.firebaseapp.com",
+  projectId: "interactup-e8fad",
+  appId: "WAHI_APP_ID_JO_ADMIN_ME_HAI"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// Style - Patli Patti
+const style = document.createElement('style');
+style.textContent = `
+.ticker-wrap{background:#1e40af;color:white;display:flex;align-items:center;overflow:hidden;font-family:Arial,sans-serif;height:38px;font-size:14px}
+.ticker-label{background:#dc2626;padding:10px 14px;font-weight:900;text-transform:uppercase;white-space:nowrap;letter-spacing:1px;font-size:13px;z-index:2}
+.ticker{overflow:hidden;white-space:nowrap;flex:1}
+.ticker-track{display:inline-block;padding-left:100%;animation:tickScroll 30s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes tickScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.ticker-track a{color:white;text-decoration:none;margin:0 25px;font-weight:600}
+.ticker-track a:hover{text-decoration:underline;color:#facc15}
+.ticker-dot{color:#facc15}
+`;
+document.head.appendChild(style);
+
+// Ticker HTML - Sabse Upar
+const wrap = document.createElement('div');
+wrap.className = 'ticker-wrap';
+wrap.innerHTML = `<div class="ticker-label">📢 Announcements</div><div class="ticker"><div class="ticker-track" id="ticker-track">Loading announcements...</div></div>`;
+document.body.prepend(wrap);
+
+async function loadTicker(){
+  const q = query(collection(db,"posts"), orderBy("createdAt","desc"));
+  const snap = await getDocs(q);
+  const today = new Date().toISOString().slice(0,10);
+  let html = "";
+  snap.forEach(d=>{
+    const p = d.data();
+    if(p.category !== "notice") return;
+    if(p.deadline && p.deadline < today) return;
+    const text = `${p.title} ${p.desc ? '- ' + p.desc : ''}`;
+    if(p.link) html += `<a href="${p.link}" target="_blank">${text} <span class="ticker-dot">• Click to Apply →</span></a><span class="ticker-dot"> • </span>`;
+    else html += `<a>${text}</a><span class="ticker-dot"> • </span>`;
+  });
+  if(!html) html = "Welcome to InteractUp - Stay tuned for new updates!";
+  document.getElementById('ticker-track').innerHTML = html + html;
+}
+loadTicker();
