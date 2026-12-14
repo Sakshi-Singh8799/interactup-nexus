@@ -673,5 +673,11 @@ const intro=document.getElementById("intro");function closeIntro(){if(!intro||in
 })();
 </script>
   <script type="module" src="ticker.js"></script>
-
+<script>
+  // Auto-hide expired ones
+  const today = new Date().toISOString().split('T')[0];
+  document.querySelectorAll('[data-deadline]').forEach(card => {
+    if(card.dataset.deadline < today) card.style.display = 'none';
+  });
+</script>
 </body></html>
