@@ -680,4 +680,30 @@ const intro=document.getElementById("intro");function closeIntro(){if(!intro||in
     if(card.dataset.deadline < today) card.style.display = 'none';
   });
 </script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, getDocs, orderBy, query } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  const firebaseConfig = {
+    apiKey: "PASTE_YOUR_API_KEY",
+    authDomain: "PASTE_YOUR_AUTH_DOMAIN",
+    projectId: "PASTE_YOUR_PROJECT_ID",
+    storageBucket: "PASTE_YOUR_BUCKET",
+    messagingSenderId: "PASTE_YOUR_SENDER_ID",
+    appId: "PASTE_YOUR_APP_ID"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const container = document.createElement("div");
+  container.id = "dynamic-posts";
+  document.body.prepend(container);
+  const snap = await getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc")));
+  const today = new Date().toISOString().split('T')[0];
+  snap.forEach((d) => {
+    const p = d.data();
+    if (p.deadline < today) return;
+    const card = document.createElement("div");
+    card.innerHTML = `<div style="background:white;padding:20px;border-radius:16px;margin:16px"><h3>${p.title}</h3><p>${p.description}</p><p>Deadline: ${p.deadline}</p><a href="${p.formLink}" target="_blank" style="display:block;background:black;color:white;text-align:center;padding:10px;border-radius:10px;margin-top:10px">Quick Apply</a></div>`;
+    container.appendChild(card);
+  });
+</script>
 </body></html>
