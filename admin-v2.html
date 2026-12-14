@@ -5,17 +5,15 @@
 h2{color:#7c3aed} .card{background:#fff;border:1px solid #e9d5ff;border-radius:14px;padding:16px;margin:14px 0}
 input,textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
 button{padding:11px 18px;background:#8b5cf6;color:#fff;border:0;border-radius:10px;cursor:pointer;font-size:15px}
-button:disabled{background:#ccc;cursor:not-allowed}
 .green{width:10px;height:10px;background:#22c55e;border-radius:50%;display:inline-block;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.2}} .item{border-bottom:1px solid #eee;padding:8px 0}
 img{width:60px;height:60px;object-fit:cover;border-radius:50%}
 #status{padding:10px;border-radius:10px;background:#fef3c7;margin:10px 0;font-size:14px}</style></head>
 <body>
 <h2>InteractUp Admin v2</h2>
-<div id="status">Checking login status...</div>
+<div id="status">Page loaded. Click Login.</div>
 <button id="loginBtn">Login with Google</button>
 <p id="loginMsg">Not logged in</p>
-
 <div class="card">
 <h3><span class="green"></span> NOTICEBOARD - Add New Notice</h3>
 <input id="nTitle" placeholder="Notice Title - e.g. New Competition">
@@ -25,7 +23,6 @@ img{width:60px;height:60px;object-fit:cover;border-radius:50%}
 <button id="addNoticeBtn">Add Notice</button>
 <div id="noticeList">Loading notices...</div>
 </div>
-
 <div class="card">
 <h3>NEW OPPORTUNITY - Add</h3>
 <input id="oTitle" placeholder="Opportunity Title">
@@ -35,7 +32,6 @@ img{width:60px;height:60px;object-fit:cover;border-radius:50%}
 <button id="addOppBtn">Add Opportunity</button>
 <div id="oppList">Loading opportunities...</div>
 </div>
-
 <div class="card">
 <h3>TEAM PHOTO - Add</h3>
 <input id="tName" placeholder="Name">
@@ -44,82 +40,93 @@ img{width:60px;height:60px;object-fit:cover;border-radius:50%}
 <button id="addTeamBtn">Add Team Member</button>
 <div id="teamList">Loading team...</div>
 </div>
-
 <script type="module">
-import { adminLogin, addNotice, listenNotices, addOpportunity, listenOpportunities, addTeamMember, listenTeam } from "./backend.js";
-
-const statusBox = document.getElementById("status");
-
-loginBtn.onclick = async () => {
-  try {
-    statusBox.innerText = "Opening Google Login... Please wait.";
-    await adminLogin();
-  } catch(e) {
-    alert("Login Error: " + e.message);
-    statusBox.innerText = "Login Error: " + e.message;
-  }
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, getRedirectResult, signInWithRedirect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+document.getElementById("status").innerText = "Firebase loading...";
+const firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_AUTH_DOMAIN",
+  projectId: "PASTE_PROJECT_ID",
+  appId: "PASTE_APP_ID"
 };
-
-addNoticeBtn.onclick = async () => {
+const ADMIN_UID = "PASTE_YOUR_UID";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+document.getElementById("status").innerText = "Firebase connected. Please login.";
+function isExpired(d){ if(!d || !d.deadline) return false; return new Date() > new Date(d.deadline); }
+function autoCategory(title, text){
+  let t = (title + " " + text).toLowerCase();
+  if(t.includes("intern")) return "INTERNSHIPS";
+  if(t.includes("volunteer") || t.includes("social")) return "VOLUNTEERING";
+  if(t.includes("showcase") || t.includes("exhibit") || t.includes("talent")) return "SHOWCASES";
+  if(t.includes("project") || t.includes("build") || t.includes("hack")) return "PROJECTS";
+  if(t.includes("competition") || t.includes("contest") || t.includes("olympiad") || t.includes("quiz")) return "COMPETITIONS";
+  return "OTHER";
+}
+onAuthStateChanged(auth, (user) => {
+  if(user){
+    document.getElementById("loginMsg").innerText = "Logged in! " + user.email + (user.uid === ADMIN_UID ? " (Admin)" : " (Not Admin - cannot add)");
+    document.getElementById("status").innerText = user.uid === ADMIN_UID ? "You are Admin. You can add now." : "You are logged in but NOT Admin. Use Admin Gmail.";
+  }
+});
+getRedirectResult(auth).then((r)=>{ if(r && r.user) document.getElementById("loginMsg").innerText = "Logged in! " + r.user.email; });
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  try { await signInWithRedirect(auth, new GoogleAuthProvider()); }
+  catch(e){ alert("Login Error: " + e.message); }
+});
+document.getElementById("addNoticeBtn").addEventListener("click", async () => {
   try {
-    if (!nTitle.value.trim()) { alert("Please write a Notice Title"); return; }
-    if (!nText.value.trim()) { alert("Please write Notice Details"); return; }
-    statusBox.innerText = "Adding notice...";
-    await addNotice({ title: nTitle.value, text: nText.value, deadline: nDeadline.value });
+    let title = document.getElementById("nTitle").value;
+    let text = document.getElementById("nText").value;
+    let deadline = document.getElementById("nDeadline").value;
+    if(!title.trim()){ alert("Please write a Notice Title"); return; }
+    document.getElementById("status").innerText = "Adding notice...";
+    await addDoc(collection(db, "notices"), { title, text, deadline: deadline || "", published: true, createdAt: serverTimestamp() });
     alert("Notice added successfully!");
-    statusBox.innerText = "Notice added!";
-    nTitle.value=""; nText.value=""; nDeadline.value="";
-  } catch(e) {
-    alert("Error adding notice: " + e.message);
-    statusBox.innerText = "Error: " + e.message + " - Please login first with Admin Gmail.";
-  }
-};
-
-addOppBtn.onclick = async () => {
+    document.getElementById("status").innerText = "Notice added!";
+    document.getElementById("nTitle").value=""; document.getElementById("nText").value=""; document.getElementById("nDeadline").value="";
+  } catch(e){ alert("Error: " + e.message); document.getElementById("status").innerText = "Error: " + e.message; }
+});
+document.getElementById("addOppBtn").addEventListener("click", async () => {
   try {
-    if (!oTitle.value.trim()) { alert("Please write Opportunity Title"); return; }
-    statusBox.innerText = "Adding opportunity...";
-    await addOpportunity({ title: oTitle.value, text: oText.value, link: oLink.value, deadline: oDeadline.value });
-    alert("Opportunity added successfully! Category auto-detected.");
-    statusBox.innerText = "Opportunity added!";
-    oTitle.value=""; oText.value=""; oLink.value=""; oDeadline.value="";
-  } catch(e) {
-    alert("Error adding opportunity: " + e.message);
-    statusBox.innerText = "Error: " + e.message + " - Please login first with Admin Gmail.";
-  }
-};
-
-addTeamBtn.onclick = async () => {
+    let title = document.getElementById("oTitle").value;
+    let text = document.getElementById("oText").value;
+    let link = document.getElementById("oLink").value;
+    let deadline = document.getElementById("oDeadline").value;
+    if(!title.trim()){ alert("Please write Opportunity Title"); return; }
+    await addDoc(collection(db, "opportunities"), { title, text, link: link || "", deadline: deadline || "", category: autoCategory(title, text), published: true, createdAt: serverTimestamp() });
+    alert("Opportunity added! Category: " + autoCategory(title, text));
+    document.getElementById("oTitle").value=""; document.getElementById("oText").value=""; document.getElementById("oLink").value=""; document.getElementById("oDeadline").value="";
+  } catch(e){ alert("Error: " + e.message); }
+});
+document.getElementById("addTeamBtn").addEventListener("click", async () => {
   try {
-    if (!tName.value.trim()) { alert("Please write Name"); return; }
-    if (!tPhoto.value.trim()) { alert("Please paste Photo Link"); return; }
-    statusBox.innerText = "Adding team member...";
-    await addTeamMember({ name: tName.value, role: tRole.value, photoUrl: tPhoto.value });
-    alert("Team member added successfully!");
-    statusBox.innerText = "Team member added!";
-    tName.value=""; tRole.value=""; tPhoto.value="";
-  } catch(e) {
-    alert("Error adding team member: " + e.message);
-    statusBox.innerText = "Error: " + e.message + " - Please login first with Admin Gmail.";
-  }
-};
-
-try {
-  listenNotices((list) => {
-    noticeList.innerHTML = list.map(n => `<div class="item"><span class="green"></span> <b>${n.title}</b> - ${n.text} ${n.deadline ? "(Deadline: "+n.deadline+")" : ""}</div>`).join("") || "No notices yet";
-  });
-} catch(e) { noticeList.innerText = "Error loading notices: " + e.message; }
-
-try {
-  listenOpportunities((list) => {
-    oppList.innerHTML = list.map(o => `<div class="item"><b>${o.title}</b> [${o.category}] - ${o.text} ${o.deadline ? "(Deadline: "+o.deadline+")" : ""}</div>`).join("") || "No opportunities yet";
-  });
-} catch(e) { oppList.innerText = "Error loading opportunities: " + e.message; }
-
-try {
-  listenTeam((list) => {
-    teamList.innerHTML = list.map(t => `<div class="item"><img src="${t.photoUrl}"> <b>${t.name}</b> - ${t.role}</div>`).join("") || "No team members yet";
-  });
-} catch(e) { teamList.innerText = "Error loading team: " + e.message; }
+    let name = document.getElementById("tName").value;
+    let role = document.getElementById("tRole").value;
+    let photoUrl = document.getElementById("tPhoto").value;
+    if(!name.trim()){ alert("Please write Name"); return; }
+    await addDoc(collection(db, "team"), { name, role, photoUrl, published: true, createdAt: serverTimestamp() });
+    alert("Team member added!");
+    document.getElementById("tName").value=""; document.getElementById("tRole").value=""; document.getElementById("tPhoto").value="";
+  } catch(e){ alert("Error: " + e.message); }
+});
+onSnapshot(query(collection(db, "notices"), orderBy("createdAt", "desc")), (snap) => {
+  let html = "";
+  snap.forEach((d)=>{ let n = d.data(); if(isExpired(n)){ deleteDoc(doc(db, "notices", d.id)); } else if(n.published){ html += `<div class="item"><span class="green"></span> <b>${n.title}</b> - ${n.text} ${n.deadline ? "(Deadline: "+n.deadline+")" : ""}</div>`; } });
+  document.getElementById("noticeList").innerHTML = html || "No notices yet";
+});
+onSnapshot(query(collection(db, "opportunities"), orderBy("createdAt", "desc")), (snap) => {
+  let html = "";
+  snap.forEach((d)=>{ let o = d.data(); if(isExpired(o)){ deleteDoc(doc(db, "opportunities", d.id)); } else if(o.published){ html += `<div class="item"><b>${o.title}</b> [${o.category}] - ${o.text}</div>`; } });
+  document.getElementById("oppList").innerHTML = html || "No opportunities yet";
+});
+onSnapshot(query(collection(db, "team"), orderBy("createdAt", "desc")), (snap) => {
+  let html = "";
+  snap.forEach((d)=>{ let t = d.data(); if(t.published){ html += `<div class="item"><img src="${t.photoUrl}"> <b>${t.name}</b> - ${t.role}</div>`; } });
+  document.getElementById("teamList").innerHTML = html || "No team members yet";
+});
 </script>
 </body></html>
