@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>InteractUp Admin v2 - Test</title>
+<title>InteractUp Admin v2</title>
 <style>body{font-family:sans-serif;max-width:700px;margin:0 auto;padding:20px;background:#fdfaff}
 h2{color:#7c3aed} .card{background:#fff;border:1px solid #e9d5ff;border-radius:14px;padding:16px;margin:14px 0}
 input,textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
@@ -9,36 +9,36 @@ button{padding:11px 18px;background:#8b5cf6;color:#fff;border:0;border-radius:10
 @keyframes blink{50%{opacity:.2}} .item{border-bottom:1px solid #eee;padding:8px 0}
 img{width:60px;height:60px;object-fit:cover;border-radius:50%}</style></head>
 <body>
-<h2>InteractUp Admin v2 - Test Page</h2>
-<button id="loginBtn">Google se Login karo</button>
-<p id="loginMsg">Login nahi hua hai</p>
+<h2>InteractUp Admin v2</h2>
+<button id="loginBtn">Login with Google</button>
+<p id="loginMsg">Not logged in</p>
 
 <div class="card">
-<h3><span class="green"></span> NOTICEBOARD - Naya Notice Add karo</h3>
-<input id="nTitle" placeholder="Notice Title - jaise New Competition">
-<textarea id="nText" placeholder="Notice details likho"></textarea>
+<h3><span class="green"></span> NOTICEBOARD - Add New Notice</h3>
+<input id="nTitle" placeholder="Notice Title - e.g. New Competition">
+<textarea id="nText" placeholder="Write notice details"></textarea>
 <input id="nDeadline" type="date">
-<p style="font-size:12px;color:#666">Deadline OPTIONAL hai - nahi dogi to notice hamesha dikhega, dogi to khatam hote hi auto delete hoga</p>
-<button id="addNoticeBtn">Notice Add karo</button>
+<p style="font-size:12px;color:#666">Deadline is OPTIONAL - If empty, notice will always show. If set, it will auto-delete after deadline.</p>
+<button id="addNoticeBtn">Add Notice</button>
 <div id="noticeList"></div>
 </div>
 
 <div class="card">
-<h3>NEW OPPORTUNITY - Add karo</h3>
+<h3>NEW OPPORTUNITY - Add</h3>
 <input id="oTitle" placeholder="Opportunity Title">
-<textarea id="oText" placeholder="Details likho - category website khud lagayegi"></textarea>
-<input id="oLink" placeholder="Apply Link - Google Form link">
+<textarea id="oText" placeholder="Write details - Category will be auto-detected"></textarea>
+<input id="oLink" placeholder="Apply Link - Google Form Link">
 <input id="oDeadline" type="date">
-<button id="addOppBtn">Opportunity Add karo</button>
+<button id="addOppBtn">Add Opportunity</button>
 <div id="oppList"></div>
 </div>
 
 <div class="card">
-<h3>TEAM PHOTO - Add karo</h3>
-<input id="tName" placeholder="Naam">
-<input id="tRole" placeholder="Post - jaise President">
-<input id="tPhoto" placeholder="Photo Link - Google Drive / Imgur link">
-<button id="addTeamBtn">Team Member Add karo</button>
+<h3>TEAM PHOTO - Add</h3>
+<input id="tName" placeholder="Name">
+<input id="tRole" placeholder="Role - e.g. President">
+<input id="tPhoto" placeholder="Photo Link - Google Drive / Imgur Link">
+<button id="addTeamBtn">Add Team Member</button>
 <div id="teamList"></div>
 </div>
 
@@ -46,30 +46,30 @@ img{width:60px;height:60px;object-fit:cover;border-radius:50%}</style></head>
 import { adminLogin, addNotice, listenNotices, addOpportunity, listenOpportunities, addTeamMember, listenTeam } from "./backend.js";
 
 loginBtn.onclick = async () => {
-  try { let u = await adminLogin(); loginMsg.innerText = "Login ho gaya! " + u.email; }
-  catch(e){ loginMsg.innerText = "Login fail: " + e.message; }
+  try { let u = await adminLogin(); loginMsg.innerText = "Logged in! " + u.email; }
+  catch(e){ loginMsg.innerText = "Login failed: " + e.message; }
 };
 addNoticeBtn.onclick = async () => {
   await addNotice({ title: nTitle.value, text: nText.value, deadline: nDeadline.value });
-  alert("Notice add ho gaya!"); nTitle.value=""; nText.value=""; nDeadline.value="";
+  alert("Notice added!"); nTitle.value=""; nText.value=""; nDeadline.value="";
 };
 addOppBtn.onclick = async () => {
   await addOpportunity({ title: oTitle.value, text: oText.value, link: oLink.value, deadline: oDeadline.value });
-  alert("Opportunity add ho gayi! Category khud lagi hai."); oTitle.value=""; oText.value=""; oLink.value=""; oDeadline.value="";
+  alert("Opportunity added! Category auto-detected."); oTitle.value=""; oText.value=""; oLink.value=""; oDeadline.value="";
 };
 addTeamBtn.onclick = async () => {
   await addTeamMember({ name: tName.value, role: tRole.value, photoUrl: tPhoto.value });
-  alert("Team member add ho gaya!"); tName.value=""; tRole.value=""; tPhoto.value="";
+  alert("Team member added!"); tName.value=""; tRole.value=""; tPhoto.value="";
 };
 
 listenNotices((list) => {
-  noticeList.innerHTML = list.map(n => `<div class="item"><span class="green"></span> <b>${n.title}</b> - ${n.text} ${n.deadline ? "(Deadline: "+n.deadline+")" : ""}</div>`).join("") || "Koi notice nahi hai";
+  noticeList.innerHTML = list.map(n => `<div class="item"><span class="green"></span> <b>${n.title}</b> - ${n.text} ${n.deadline ? "(Deadline: "+n.deadline+")" : ""}</div>`).join("") || "No notices yet";
 });
 listenOpportunities((list) => {
-  oppList.innerHTML = list.map(o => `<div class="item"><b>${o.title}</b> [${o.category}] - ${o.text} ${o.deadline ? "(Deadline: "+o.deadline+")" : ""}</div>`).join("") || "Koi opportunity nahi hai";
+  oppList.innerHTML = list.map(o => `<div class="item"><b>${o.title}</b> [${o.category}] - ${o.text} ${o.deadline ? "(Deadline: "+o.deadline+")" : ""}</div>`).join("") || "No opportunities yet";
 });
 listenTeam((list) => {
-  teamList.innerHTML = list.map(t => `<div class="item"><img src="${t.photoUrl}"> <b>${t.name}</b> - ${t.role}</div>`).join("") || "Koi team member nahi hai";
+  teamList.innerHTML = list.map(t => `<div class="item"><img src="${t.photoUrl}"> <b>${t.name}</b> - ${t.role}</div>`).join("") || "No team members yet";
 });
 </script>
 </body></html>
