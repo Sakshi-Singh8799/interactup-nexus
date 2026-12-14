@@ -6,9 +6,9 @@ import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, where
 // --- 1. APNA FIREBASE CONFIG YAHAN DALO - Firebase > Project Settings > Your apps se ---
 const firebaseConfig = {
   apiKey: "AIzaSyBwZadOqb-8DpYFqy6edMsk3MuDdXhHjmE",
-  authDomain: "PASTE_AUTH_DOMAIN",
-  projectId: "PASTE_PROJECT_ID",
-  appId: "PASTE_APP_ID"
+  authDomain: "interactup-e8fad.firebaseapp.com",
+  projectId: "interactup-e8fad",
+  appId: "1:886766041255:web:51a009f57c947d13fb8382",
 };
 
 const ADMIN_UID = "PASTE_TERA_UID"; // Firebase > Authentication > Users se copy karo
