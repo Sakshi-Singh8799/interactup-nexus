@@ -5,7 +5,7 @@ import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, where
 
 // --- 1. APNA FIREBASE CONFIG YAHAN DALO - Firebase > Project Settings > Your apps se ---
 const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
+  apiKey: "AIzaSyBwZadOqb-8DpYFqy6edMsk3MuDdXhHjmE",
   authDomain: "PASTE_AUTH_DOMAIN",
   projectId: "PASTE_PROJECT_ID",
   appId: "PASTE_APP_ID"
