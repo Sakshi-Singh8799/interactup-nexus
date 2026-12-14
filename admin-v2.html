@@ -51,7 +51,7 @@ const firebaseConfig = {
   projectId: "interactup-e8fad",
   appId: "1:886766041255:web:51a009f57c947d13fb8382",
 };
-const ADMIN_UID = ukUTrgXJZmO6iBH12BEpHbkjDtz1;
+const ADMIN_EMAILS = ["9560sakshisinghrajput@gmail.com"];
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -68,8 +68,13 @@ function autoCategory(title, text){
 }
 onAuthStateChanged(auth, (user) => {
   if(user){
-    document.getElementById("loginMsg").innerText = "Logged in! " + user.email + (user.uid === ADMIN_UID ? " (Admin)" : " (Not Admin - cannot add)");
-    document.getElementById("status").innerText = user.uid === ADMIN_UID ? "You are Admin. You can add now." : "You are logged in but NOT Admin. Use Admin Gmail.";
+    if(ADMIN_EMAILS.includes(user.email)){
+      document.getElementById("loginMsg").innerText = "Logged in! " + user.email + " (Admin)";
+      document.getElementById("status").innerText = "You are Admin. You can add now.";
+    } else {
+      document.getElementById("loginMsg").innerText = "Logged in! " + user.email + " (Not Admin)";
+      document.getElementById("status").innerText = "You are logged in but NOT Admin. Use Admin Gmail.";
+    }
   }
 });
 getRedirectResult(auth).then((r)=>{ if(r && r.user) document.getElementById("loginMsg").innerText = "Logged in! " + r.user.email; });
