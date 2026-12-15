@@ -993,30 +993,32 @@ setTimeout(function(){
   }, 20);
 }, 1000);
 </script>
-<style>
-/* 1. LOGO aur BASECAMP ke beech Gap - OPPORTUNITIES rahega */
-header{
-  position: relative !important;
-  gap: 30px !important;
-  padding-right: 115px !important;
-}
-.logo, .brand{
-  margin-right: 28px !important;
-  flex-shrink: 0 !important;
-}
-/* 2. Nav thoda compact taaki sab fit ho jaye */
-nav, .nav-links{
-  flex-wrap: wrap !important;
-  gap: 16px 20px !important;
-  font-size: 13px !important;
-}
-/* 3. SOUND ON ko bilkul Right Corner me Lock */
-#soundToggle, .sound-btn, button#soundBtn{
-  position: absolute !important;
-  right: 16px !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  z-index: 10 !important;
-}
-</style>
+<script>
+// Force Header Style - This will work for any class name
+setTimeout(function(){
+  // Header gap and padding
+  var head = document.querySelector('header');
+  if(head){
+    head.style.gap = '30px';
+    head.style.paddingRight = '115px';
+    head.style.position = 'relative';
+  }
+
+  // Logo distance from menu
+  var logo = document.querySelector('a[href="#"], .logo, .brand');
+  if(logo){ logo.style.marginRight = '28px'; }
+
+  // Find SOUND button and move to right corner
+  var btns = document.querySelectorAll('button');
+  btns.forEach(function(b){
+    if(b.textContent.includes('SOUND')){
+      b.style.position = 'absolute';
+      b.style.right = '16px';
+      b.style.top = '50%';
+      b.style.transform = 'translateY(-50%)';
+      b.style.zIndex = '10';
+    }
+  });
+}, 500);
+</script>
 </body></html>
