@@ -3,7 +3,7 @@ import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/1
 import {getAuth,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getFirestore,collection,doc,getDoc,onSnapshot,query,where,orderBy,addDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import {getStorage,ref,uploadBytes,getDownloadURL} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
-const config={apiKey:'AIzaSyBwZadOqb-8DpYFqy6edMsk3MuDdXHhJhmE',authDomain:'interactup-e8fad.firebaseapp.com',projectId:'interactup-e8fad',storageBucket:'interactup-e8fad.firebasestorage.app',messagingSenderId:'886766041255',appId:'1:886766041255:web:51a009f57c947d13fb8382'};
+const config={apiKey:"AIzaSyBwZadOqb-8DpYFqy6edMsk3MuDdXhHjmE",authDomain:"interactup-e8fad.firebaseapp.com",projectId:"interactup-e8fad",storageBucket:"interactup-e8fad.firebasestorage.app",messagingSenderId:"886766041255",appId:"1:886766041255:web:51a009f57c947d13fb8382"};
 const app=getApps().length?getApp():initializeApp(config),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app);
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>new Date().toLocaleDateString('en-CA');
