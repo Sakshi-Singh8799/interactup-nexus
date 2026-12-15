@@ -994,36 +994,35 @@ setTimeout(function(){
 }, 1000);
 </script>
 <script>
-// Fix Header Layout - No absolute, no overlap
+// Move SOUND next to MEMBERS GATE - 2nd row
 setTimeout(function(){
-  var head = document.querySelector('header');
-  if(head){
-    head.style.display = 'flex';
-    head.style.flexWrap = 'wrap';
-    head.style.alignItems = 'center';
-    head.style.gap = '20px';
-    head.style.paddingRight = '16px';
-    head.style.position = 'relative';
+  var nav = document.querySelector('nav');
+  var soundBtn = null;
+  var btns = document.querySelectorAll('button');
+  btns.forEach(function(b){
+    if(b.textContent.includes('SOUND')){
+      soundBtn = b;
+    }
+  });
+
+  if(nav && soundBtn){
+    // Move SOUND inside nav, as last item - after MEMBERS GATE
+    nav.appendChild(soundBtn);
+    // Gap between MEMBERS GATE and SOUND
+    soundBtn.style.marginLeft = '12px';
+    // Slightly up
+    soundBtn.style.marginTop = '-2px';
+    soundBtn.style.position = 'static';
+    soundBtn.style.transform = 'none';
   }
 
-  // Make nav smaller so all items fit in 2 rows
-  var nav = document.querySelector('nav');
+  // Keep nav in 2 rows
   if(nav){
     nav.style.display = 'flex';
     nav.style.flexWrap = 'wrap';
     nav.style.gap = '14px 20px';
-    nav.style.flex = '1';
+    nav.style.alignItems = 'center';
   }
-
-  // Reset SOUND button - Remove absolute, put back in line
-  var btns = document.querySelectorAll('button');
-  btns.forEach(function(b){
-    if(b.textContent.includes('SOUND')){
-      b.style.position = 'static';
-      b.style.transform = 'none';
-      b.style.marginLeft = 'auto';
-    }
-  });
 }, 500);
 </script>
 </body></html>
