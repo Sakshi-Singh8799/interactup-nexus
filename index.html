@@ -994,29 +994,34 @@ setTimeout(function(){
 }, 1000);
 </script>
 <script>
-// Force Header Style - This will work for any class name
+// Fix Header Layout - No absolute, no overlap
 setTimeout(function(){
-  // Header gap and padding
   var head = document.querySelector('header');
   if(head){
-    head.style.gap = '30px';
-    head.style.paddingRight = '115px';
+    head.style.display = 'flex';
+    head.style.flexWrap = 'wrap';
+    head.style.alignItems = 'center';
+    head.style.gap = '20px';
+    head.style.paddingRight = '16px';
     head.style.position = 'relative';
   }
 
-  // Logo distance from menu
-  var logo = document.querySelector('a[href="#"], .logo, .brand');
-  if(logo){ logo.style.marginRight = '28px'; }
+  // Make nav smaller so all items fit in 2 rows
+  var nav = document.querySelector('nav');
+  if(nav){
+    nav.style.display = 'flex';
+    nav.style.flexWrap = 'wrap';
+    nav.style.gap = '14px 20px';
+    nav.style.flex = '1';
+  }
 
-  // Find SOUND button and move to right corner
+  // Reset SOUND button - Remove absolute, put back in line
   var btns = document.querySelectorAll('button');
   btns.forEach(function(b){
     if(b.textContent.includes('SOUND')){
-      b.style.position = 'absolute';
-      b.style.right = '16px';
-      b.style.top = '50%';
-      b.style.transform = 'translateY(-50%)';
-      b.style.zIndex = '10';
+      b.style.position = 'static';
+      b.style.transform = 'none';
+      b.style.marginLeft = 'auto';
     }
   });
 }, 500);
