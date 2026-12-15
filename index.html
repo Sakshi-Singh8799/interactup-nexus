@@ -142,6 +142,7 @@ body{font-size:16px}
 .announcement-label{display:flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0 20px;background:#e1262f!important;color:#fff!important;font:900 .78rem Arial,sans-serif;letter-spacing:.07em;white-space:nowrap}
 .announcement-window{min-width:0;overflow:hidden;display:flex;align-items:center;flex:1}
 .announcement-track{display:flex;align-items:center;gap:42px;width:max-content;white-space:nowrap;will-change:transform;animation:announcementScroll 28s linear infinite;padding-left:24px}
+.announcement-track:hover{animation-play-state:paused}
 .announcement-track a,.announcement-track span{font:800 .88rem Arial,sans-serif;color:var(--gold2);text-decoration:none}
 .announcement-track a:after{content:'  ↗';color:var(--gold)}
 .announcement-track .announcement-placeholder{color:var(--muted)}
@@ -978,4 +979,18 @@ document.getElementById("newsletterBtn")?.addEventListener("click",async ()=>{
 });
 </script>
 <script type="module" src="backend-ui.js"></script>
+<script>
+// Force Ticker to Move - CSS se nahi, JS se
+setTimeout(function(){
+  var track = document.getElementById('announcementTrack');
+  if(!track) return;
+  var x = 0;
+  setInterval(function(){
+    x -= 1;
+    if(Math.abs(x) >= track.scrollWidth / 2){ x = 0; }
+    track.style.transform = 'translateX(' + x + 'px)';
+    track.style.animation = 'none';
+  }, 20);
+}, 1000);
+</script>
 </body></html>
