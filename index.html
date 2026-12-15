@@ -837,7 +837,7 @@ function renderAnnouncementTicker() {
   ];
   track.replaceChildren();
   const source = entries.length ? entries : [{title:"NO NEW LIVE ANNOUNCEMENTS RIGHT NOW",link:"#dynamic-posts"}];
-  for (let copy=0; copy<2; copy++) source.forEach(entry => {
+  for (let copy=0; copy<4; copy++) source.forEach(entry => {
     const a=document.createElement("a");
     a.textContent="🟢 LIVE · "+entry.title;
     a.href=entry.link;
