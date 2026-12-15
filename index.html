@@ -137,19 +137,108 @@ body{font-size:16px}
 .card:has(> img),.op-card:has(> img),.feature-card:has(> img){overflow:hidden;}
 @media(max-width:620px){.card img,.op-card img,.feature-card img{height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center center;}}
 
+
+.announcement-strip{display:flex;align-items:stretch;width:100%;min-height:46px;background:var(--panel2);border-bottom:1px solid var(--line);overflow:hidden;position:relative;z-index:60;color:var(--ink)}
+.announcement-label{display:flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0 20px;background:#e1262f!important;color:#fff!important;font:900 .78rem Arial,sans-serif;letter-spacing:.07em;white-space:nowrap}
+.announcement-window{min-width:0;overflow:hidden;display:flex;align-items:center;flex:1}
+.announcement-track{display:flex;align-items:center;gap:42px;width:max-content;white-space:nowrap;will-change:transform;animation:announcementScroll 28s linear infinite;padding-left:24px}
+.announcement-track:hover{animation-play-state:paused}
+.announcement-track a,.announcement-track span{font:800 .88rem Arial,sans-serif;color:var(--gold2);text-decoration:none}
+.announcement-track a:after{content:'  ↗';color:var(--gold)}
+.announcement-track .announcement-placeholder{color:var(--muted)}
+@keyframes announcementScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:560px){.announcement-strip{min-height:42px}.announcement-label{padding:0 10px;font-size:.68rem}.announcement-track a,.announcement-track span{font-size:.78rem}}
+
+
+.live-post-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+.live-post-details{display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--ink);border:1px solid var(--line);padding:11px 16px;border-radius:8px;font:900 .78rem Arial,sans-serif;letter-spacing:.04em;cursor:pointer}
+.live-post-apply[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.announcement-label{background:#e1262f!important;color:#fff!important}
+.live-post-status .live-blink{display:inline-block;width:7px;height:7px;border-radius:50%;background:#20d47a;margin-right:5px;animation:liveBlink 1s infinite}
+@keyframes liveBlink{50%{opacity:.25}}
+
+
+.live-post-dialog{border:0;background:transparent;padding:0;max-width:min(92vw,620px);width:100%;overflow:visible}
+.live-post-dialog::backdrop{background:#080511cc;backdrop-filter:blur(4px)}
+.live-post-dialog .live-post-card{position:relative;max-height:85vh;overflow:auto}
+.live-post-dialog-close{position:absolute;right:14px;top:12px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:50%;width:34px;height:34px;cursor:pointer}
+
+</style>
+
+<style>
+/* Firestore live opportunity cards */
+.live-opportunities{padding-top:34px;padding-bottom:34px}
+.live-post-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+.live-post-card{background:linear-gradient(145deg,var(--panel),var(--panel2));color:var(--ink);padding:24px;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;transition:background .25s,border-color .25s}
+.live-post-status{font:800 .72rem Arial,sans-serif;letter-spacing:.1em;color:#24d17e}
+.live-post-status span{color:var(--muted)}
+.live-post-card h3{margin:0;color:var(--gold2);font-size:1.35rem}
+.live-post-desc{margin:0;color:var(--ink);font:.9rem/1.7 Arial,sans-serif;white-space:pre-wrap}
+.live-post-deadline{margin-top:auto;color:var(--gold);font:800 .72rem Arial,sans-serif;letter-spacing:.06em}
+.live-post-apply{display:inline-flex;align-self:flex-start;align-items:center;justify-content:center;background:var(--gold);color:var(--bg);padding:11px 16px;border-radius:8px;font:900 .78rem Arial,sans-serif;letter-spacing:.04em}
+.live-loading,.live-empty,.live-error{grid-column:1/-1;color:var(--muted);font:.9rem/1.6 Arial,sans-serif;padding:16px}
+.live-error{color:#ffb4b4}
+#competitionCards,#allCompetitionCards,#applicationList,#opportunityBoardList{display:none!important}
+#competitions,#opportunity-board,#applications{display:none!important}
+#basecamp .toolbar:has(+ #competitionCards){display:flex!important}
+#opportunityFilters{display:none!important}
+#royalNoticeForm{display:none!important}
+@media(max-width:620px){.live-post-card{padding:20px}}
+</style>
+
+<style>
+#announcementStrip .announcement-label{background:#c62828!important;color:#fff!important;border-color:#c62828!important;padding:7px 12px;border-radius:6px;white-space:nowrap}
+#iuTeamProfiles,#iuGalleryGrid,#iuLeaderboard,#iuLegacyNumbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:18px}#iuTeamProfiles>.panel,#iuGalleryGrid>.panel,#iuLeaderboard>.panel,#iuLegacyNumbers>.panel{background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}#iuTeamProfiles h3,#iuGalleryGrid h3,#iuLeaderboard b,#iuLegacyNumbers strong{color:var(--gold)}
+#iuTeamWorkspace[hidden]{display:none!important}
+#iuGalleryGrid img,#iuGalleryGrid video{max-height:360px;object-fit:cover}
+</style><style>
+
+/* Responsive navigation refinement: expanded desktop links, compact mobile drawer. */
+@media (min-width: 761px) {
+  .nav { position: relative; }
+  .navlinks { display: flex !important; position: static !important; flex-direction: row !important; align-items: center !important; justify-content: center; flex-wrap: wrap; flex: 1 1 auto; background: transparent !important; border: 0 !important; padding: 0 !important; max-height: none !important; overflow: visible !important; }
+  .navlinks a::after { content: none !important; }
+  .menu-btn { display: none !important; }
+}
+@media (max-width: 760px) {
+  .nav { position: relative; min-height: 76px; gap: 8px; }
+  .brand { flex: 1 1 auto; min-width: 0; }
+  .brand img { width: 58px; height: 58px; }
+  .navtools { flex: 0 0 auto; align-items: center; }
+  .navtools .mini-btn { white-space: nowrap; }
+  .menu-btn { display: grid !important; place-items: center; width: 44px; height: 44px; padding: 0; font-family: Arial, sans-serif; font-size: 25px; line-height: 1; border-radius: 6px; }
+  .navlinks { display: none !important; position: absolute !important; top: calc(100% + 1px) !important; left: -14px !important; right: -14px !important; z-index: 100; max-height: calc(100vh - 150px); overflow-y: auto; overscroll-behavior: contain; padding: 10px 16px 16px !important; flex-direction: column !important; align-items: stretch !important; gap: 3px; background: var(--bg) !important; border: 1px solid var(--line) !important; border-top: 0 !important; box-shadow: 0 18px 35px #0008; }
+  .navlinks.open { display: flex !important; }
+  .navlinks a { display: flex; align-items: center; justify-content: space-between; min-height: 45px; padding: 11px 12px; border-bottom: 1px solid var(--line); font-size: .78rem; }
+  .navlinks a::after { content: "›"; color: var(--gold); font: 900 1.35rem/1 Arial, sans-serif; margin-left: 12px; }
+  .navlinks a:last-child { border-bottom: 0; }
+}
+@media (max-width: 380px) {
+  .brand img { width: 48px; height: 48px; }
+  .brand b { font-size: .72rem; }
+  .brand small { font-size: .52rem; letter-spacing: .13em; }
+  .navtools .mini-btn { padding: 8px 7px; font-size: .58rem; }
+  .menu-btn { width: 40px; height: 40px; }
+}
+
 </style>
 </head>
 <body data-theme="purple" data-mode="night">
 <div id="intro" aria-label="InteractUp opening animation">
  <div class="intro-inner"><canvas id="introCanvas" class="intro-canvas"></canvas><img class="intro-logo" id="introLogo" alt="InteractUp logo"><div class="intro-title">INDIA IN MOTION · IDEAS IN ORBIT</div><button class="intro-skip" id="skipIntro">SKIP INTRO →</button></div>
 </div>
+<div class="announcement-strip" id="announcementStrip" aria-label="Live announcements">
+  <strong class="announcement-label">📢 ANNOUNCEMENTS</strong>
+  <div class="announcement-window"><div class="announcement-track" id="announcementTrack"><span class="announcement-placeholder">LIVE UPDATES WILL APPEAR HERE</span></div></div>
+</div>
 <header class="topbar"><div class="wrap nav">
  <a class="brand" href="#home"><img id="navLogo" alt="InteractUp logo"><span><b>INTERACTUP</b><small>LEARN · CONNECT · LEAD</small></span></a>
  <nav class="navlinks" id="navlinks">
-  <a href="#home">BASECAMP</a><a href="#scholars">SCHOLARS</a><a href="#competitions">COMPETITIONS</a><a href="#projects">LIVE PROJECTS</a><a href="#voice">VOICE THRONE</a><a href="#orbit">FIND YOUR ORBIT</a><a href="#opportunity-board">OPPORTUNITIES</a><a href="#newsroom">ROYAL HERALD</a><a href="#notes">NOTES</a><a href="#directory">DIRECTORY</a><a href="#members">MEMBERS' GATE</a>
+  <a href="#home">BASECAMP</a><a href="#scholars">SCHOLARS</a><a href="#dynamic-posts" data-jump-filter="competition">COMPETITIONS</a><a href="#projects">LIVE PROJECTS</a><a href="#voice">VOICE THRONE</a><a href="#orbit">FIND YOUR ORBIT</a><a href="#dynamic-posts" data-jump-filter="all">OPPORTUNITIES</a><a href="#newsroom">ROYAL HERALD</a><a href="#notes">NOTES</a><a href="#directory">DIRECTORY</a><a href="#members">MEMBERS' GATE</a>
  </nav>
- <div class="navtools"><button class="mini-btn" id="soundToggle">♫ SOUND ON</button><button class="menu-btn" id="menuToggle">☰</button></div>
+ <div class="navtools"><button class="mini-btn" id="soundToggle">♫ SOUND ON</button><button class="menu-btn" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="navlinks" aria-expanded="false">☰</button></div>
 </div></header>
+
 <main>
 <section class="wrap hero" id="home">
  <div><div class="eyebrow">THE ROYAL GATEWAY · INTERACTUP</div><h1>Begin with<br><em>boldness.</em><br>Belong to more.</h1>
@@ -168,7 +257,16 @@ body{font-size:16px}
   <article class="card"><img id="imgGladness" alt="Gladness visual"><div class="card-body"><div class="tag">03 · JOY IN THE JOURNEY</div><h3>GLADNESS</h3><p>Celebrate the effort, the friendships and the little victories along the way.</p><p class="rhyme">Let gladness glow wherever you go.</p></div></article>
  </div>
  <div class="section-head" style="margin-top:65px"><div class="eyebrow">LIVE OPPORTUNITY DESK</div><h2>ACTIVE COMPETITIONS & SHOWCASE</h2><p>Explore the opportunity cards, read the details and apply through the official form linked by the InteractUp team.</p></div>
- <div class="toolbar"><div class="caps">ACTIVE COMPETITIONS</div><a class="btn" href="#competitions">VIEW FULL LIST ↗</a></div>
+ <div class="toolbar"><div class="caps">ACTIVE COMPETITIONS & OPPORTUNITIES</div><a class="btn" href="#dynamic-posts" data-jump-filter="all">VIEW FULL LIST ↗</a></div>
+ <div class="pill-row live-post-filters" id="livePostFilters">
+  <button class="pill active" type="button" data-live-filter="all">ALL</button>
+  <button class="pill" type="button" data-live-filter="competition">COMPETITION</button>
+  <button class="pill" type="button" data-live-filter="hackathon">HACKATHON</button>
+  <button class="pill" type="button" data-live-filter="internship">INTERNSHIP</button>
+  <button class="pill" type="button" data-live-filter="volunteering">VOLUNTEERING</button>
+  <button class="pill" type="button" data-live-filter="other">OTHER</button>
+ </div>
+ <div id="dynamic-posts" class="live-post-grid" aria-live="polite"><p class="live-loading">Loading live competitions and opportunities…</p></div>
  <div class="grid" id="competitionCards" aria-live="polite"></div>
 <div class="toolbar" style="margin-top:34px"><div class="caps">THE SHOWCASE</div><a class="btn" href="#moments">EXPLORE STORIES ↗</a></div>
  <div class="grid"><article class="card"><img id="imgBuilder" alt="Creative builder visual"><div class="card-body"><div class="tag">IDEAS IN ACTION</div><h3>Made of Possibility</h3><p>Projects, prototypes and creative experiments from ambitious minds.</p></div></article><article class="card"><img id="imgScholar" alt="Student learning visual"><div class="card-body"><div class="tag">LEARNING OUT LOUD</div><h3>Campus to Community</h3><p>Small steps, shared lessons and stories worth passing forward.</p></div></article><article class="card"><img id="imgStrategist" alt="Professional leadership visual"><div class="card-body"><div class="tag">PEOPLE & PURPOSE</div><h3>Voices That Build</h3><p>Meet the people turning knowledge into positive action.</p></div></article></div>
@@ -200,11 +298,11 @@ body{font-size:16px}
 <section class="wrap section" id="directory"><div class="section-head"><div class="eyebrow">THE ROYAL DIRECTORY</div><h2>EXPLORE THE REALM</h2><p>Each chamber has a purpose. Choose a door and let curiosity lead.</p></div><div class="menu-grid">
  <a class="menu-tile" href="#basecamp"><span class="menu-icon">🏕</span><span><b>BASECAMP</b><small>Your home lounge</small></span></a><a class="menu-tile" href="#scholars"><span class="menu-icon">♜</span><span><b>THE SCHOLAR'S COURT</b><small>Learning and immersion</small></span></a><a class="menu-tile" href="#voice"><span class="menu-icon">♬</span><span><b>THE VOICE THRONE</b><small>Speaking and hosting studio</small></span></a><a class="menu-tile" href="#moments"><span class="menu-icon">✧</span><span><b>HALL OF MOMENTS</b><small>Events and showcases</small></span></a><a class="menu-tile" href="#journey"><span class="menu-icon">♛</span><span><b>THE CROWN ARENA</b><small>Streaks and progress</small></span></a><a class="menu-tile" href="#orbit"><span class="menu-icon">🪐</span><span><b>FIND YOUR ORBIT</b><small>Community matching</small></span></a><a class="menu-tile" href="#announcements"><span class="menu-icon">⚑</span><span><b>THE ROYAL HERALD</b><small>Announcements</small></span></a><a class="menu-tile" href="#council"><span class="menu-icon">♙</span><span><b>THE HIGH COUNCIL</b><small>National core committee</small></span></a><a class="menu-tile" href="#founders"><span class="menu-icon">✦</span><span><b>THE FOUNDER'S FORGE</b><small>Startup launch</small></span></a><a class="menu-tile" href="#mind"><span class="menu-icon">❖</span><span><b>THE MIND BANQUET</b><small>Resources and ideas</small></span></a><a class="menu-tile" href="#legacy"><span class="menu-icon">◈</span><span><b>THE LEGACY VAULT</b><small>Impact and brand</small></span></a><a class="menu-tile" href="#theme"><span class="menu-icon">☾</span><span><b>NIGHT COURT / DAY COURT</b><small>Choose your atmosphere</small></span></a><a class="menu-tile" href="#members"><span class="menu-icon">⚿</span><span><b>MEMBERS' GATE</b><small>Member access</small></span></a>
 </div></section>
-<section class="wrap section" id="moments"><div class="section-head"><div class="eyebrow">MEMORIES THAT MOVE US</div><h2>HALL OF MOMENTS</h2><p>A gallery for approved event photographs, milestones and community stories.</p></div><div class="grid"><article class="card"><img id="imgGrowth2" alt="Learning journey"><div class="card-body"><h3>Learning in Motion</h3><p>Sessions, workshops and shared discoveries.</p></div></article><article class="card"><img id="imgConnection2" alt="Community"><div class="card-body"><h3>People & Possibility</h3><p>Collaborations that begin with a conversation.</p></div></article><article class="card"><img id="imgGladness2" alt="Celebration"><div class="card-body"><h3>Small Wins, Bright Days</h3><p>Celebrate the moments that make the journey meaningful.</p></div></article></div></section>
+<section class="wrap section" id="moments"><div class="section-head"><div class="eyebrow">MEMORIES THAT MOVE US</div><h2>NEXUS MOMENTS</h2><p>Where every moment becomes a milestone — photos, posters, videos and community stories.</p></div><div class="grid"><article class="card"><img id="imgGrowth2" alt="Learning journey"><div class="card-body"><h3>Learning in Motion</h3><p>Sessions, workshops and shared discoveries.</p></div></article><article class="card"><img id="imgConnection2" alt="Community"><div class="card-body"><h3>People & Possibility</h3><p>Collaborations that begin with a conversation.</p></div></article><article class="card"><img id="imgGladness2" alt="Celebration"><div class="card-body"><h3>Small Wins, Bright Days</h3><p>Celebrate the moments that make the journey meaningful.</p></div></article><div id="iuGalleryGrid" class="grid"><p>Approved photos, posters and videos will appear here.</p></div></section>
 <section class="wrap section" id="announcements">
 <div class="section-head"><div class="eyebrow">THE ROYAL HERALD</div><h2>ANNOUNCEMENTS & COMMUNITY NEWS</h2><p>One clear place for calls, session windows, event notices and community milestones. Dates are shown only when the organiser confirms them.</p></div>
 <div class="grid">
- <article class="panel"><div class="tag">COMPETITION WATCH</div><h3>Fresh challenges are listed in the Crown Arena</h3><p>Review the current public competition briefs and check each organiser notice for the latest timeline.</p><a class="btn" href="#competitions">VIEW THE ARENA</a></article>
+ <article class="panel"><div class="tag">COMPETITION WATCH</div><h3>Fresh challenges are listed in the Crown Arena</h3><p>Review the current public competition briefs and check each organiser notice for the latest timeline.</p><a class="btn" href="#dynamic-posts" data-jump-filter="competition">VIEW THE ARENA</a></article>
  <article class="panel"><div class="tag">LEARNING CIRCLES</div><h3>Peer learning and speaking practice</h3><p>Look out for new openings in fluency practice, impromptu speaking and Mind Banquet circles.</p><a class="btn" href="#forms">VIEW APPLICATION FORMS</a></article>
  <article class="panel"><div class="tag">COMMUNITY BULLETIN</div><h3>Meet, collaborate and keep in touch</h3><p>Follow the official community channels for confirmed meetups, announcements and event updates.</p><a class="btn" href="https://chat.whatsapp.com/HrgxdxPQEn9DAlp4PFH6d0" target="_blank" rel="noopener">JOIN THE COMMUNITY</a></article>
 </div>
@@ -217,6 +315,8 @@ body{font-size:16px}
  <article class="panel"><h3>COMMUNITY & PARTNERSHIPS</h3><p>Member experience, campus relationships, partner coordination and outreach.</p></article>
 </div>
 <div class="notice">The public team directory will display approved member names, current roles, tenure dates and verified profile links once the authorised team supplies them. No names or portraits have been invented.</div>
+<h3 style="margin-top:28px">MEET THE TEAM</h3><div id="iuTeamProfiles" class="grid"><p>Approved team profiles will appear here.</p></div>
+<div id="iuTeamWorkspace" class="panel" hidden style="margin-top:24px"><h3>THE HIGH COUNCIL · PRIVATE TEAM WORKSPACE</h3><p>Private team tools are available after approved sign-in.</p><div id="iuWorkspaceContent"></div></div>
 <a class="btn primary" href="#team-console">EXPLORE TEAM WORKSPACE</a>
 </section>
 <section class="wrap section" id="founders">
@@ -237,7 +337,8 @@ body{font-size:16px}
 </section>
 <section class="wrap section" id="legacy">
 <div class="section-head"><div class="eyebrow">GOOD WORK LEAVES A TRACE</div><h2>THE LEGACY VAULT</h2><p>Bring together verified impact reports, partner collaborations, public milestones and stories of progress.</p></div>
-<div class="grid">
+<div id="iuLegacyNumbers" class="grid"><article class="panel"><strong>6,000+</strong><p>COMMUNITY MEMBERS</p></article><article class="panel"><strong>45+</strong><p>CAMPUSES & REACH</p></article><article class="panel"><strong>120+</strong><p>SHOWCASES</p></article></div>
+<div class="grid" hidden>
  <article class="panel"><h3>THE REACH</h3><p>Published InteractUp figures include 6,000+ community members and reach across 45+ campuses. Confirm the latest reporting period before using these numbers in proposals.</p></article>
  <article class="panel"><h3>THE WORK</h3><p>Showcase project summaries, competition outcomes, research snapshots and community initiatives with dates and clear context.</p></article>
  <article class="panel"><h3>THE BRAND VAULT</h3><p>Store approved logos, partner marks, media notes and downloadable reports once the official team provides the files.</p></article>
@@ -245,11 +346,11 @@ body{font-size:16px}
 <a class="btn" href="#impact">VIEW IMPACT OVERVIEW</a>
 </section>
 <section class="wrap section" id="members"><div class="section-head"><div class="eyebrow">A PRIVATE DOOR FOR THE TEAM</div><h2>MEMBERS' GATE</h2><p>Member and team access needs secure identity verification and a connected backend.</p></div><div class="grid"><div class="panel"><h3>MEMBER ACCESS</h3><label for="memberEmail">EMAIL ADDRESS</label><input class="field" id="memberEmail" type="email" placeholder="you@example.com"><button class="btn" id="memberLogin">CONTINUE</button><div class="result" id="memberResult">Connect a secure sign-in provider before accepting real credentials.</div></div><div class="panel"><h3>TEAM / ADMIN ACCESS</h3><p>Team-only controls should use role-based permissions. Do not use a password stored in this HTML file.</p><button class="btn" id="teamLogin">TEAM ACCESS</button><div class="result" id="teamResult">Secure team authentication is not connected yet.</div></div></div></section>
-<section class="wrap section" id="contact"><div class="section-head"><div class="eyebrow">A NOTE TO THE COURT</div><h2>CONTACT & COMMUNITY</h2><p>Questions, ideas or a collaboration in mind? Reach out through the official channels.</p></div><div class="panel"><div class="form-grid"><div><label for="contactName">YOUR NAME</label><input class="field" id="contactName" placeholder="Your name"></div><div><label for="contactEmail">YOUR EMAIL</label><input class="field" id="contactEmail" type="email" placeholder="you@example.com"></div><div class="full"><label for="contactMessage">YOUR MESSAGE</label><textarea class="field" id="contactMessage" rows="4" placeholder="Write your message..."></textarea></div></div><button class="btn primary" id="prepareContact">PREPARE EMAIL</button><div class="result" id="contactResult"></div><div class="socials" style="margin-top:22px"><a id="whatsappLink" href="#" target="_blank" rel="noopener">💬 JOIN OFFICIAL WHATSAPP COMMUNITY</a><a id="linkedinLink" href="#" target="_blank" rel="noopener">in FOLLOW US ON LINKEDIN</a></div></div></section>
+<section class="wrap section" id="contact"><div class="section-head"><div class="eyebrow">A NOTE TO THE COURT</div><h2>CONTACT & COMMUNITY</h2><p>Questions, ideas or a collaboration in mind? Reach out through the official channels.</p></div><div class="panel"><div class="form-grid"><div><label for="contactName">YOUR NAME</label><input class="field" id="contactName" placeholder="Your name"></div><div><label for="contactEmail">YOUR EMAIL</label><input class="field" id="contactEmail" type="email" placeholder="you@example.com"></div><div class="full"><label for="contactMessage">YOUR MESSAGE</label><textarea class="field" id="contactMessage" rows="4" placeholder="Write your message..."></textarea></div></div><button class="btn primary" id="prepareContact">SEND MESSAGE</button><div class="result" id="contactResult"></div><div class="socials" style="margin-top:22px"><a id="whatsappLink" href="#" target="_blank" rel="noopener">💬 JOIN OFFICIAL WHATSAPP COMMUNITY</a><a id="linkedinLink" href="#" target="_blank" rel="noopener">in FOLLOW US ON LINKEDIN</a></div></div></section>
 
 <section class="wrap section" id="competitions">
  <div class="section-head"><div class="eyebrow">THE ARENA IS OPEN</div><h2>THE CROWN ARENA · COMPETITIONS</h2><p>Step into a challenge, test your thinking and let your work speak. Every live call below is drawn from the current InteractUp public listing; check the organiser's notice for dates and eligibility before applying.</p></div>
- <div class="toolbar"><span class="caps">LIVE CHALLENGES & SHOWCASES</span><a class="btn" href="#applications">APPLICATION DESK ↗</a></div>
+ <div class="toolbar"><span class="caps">LIVE CHALLENGES & SHOWCASES</span><a class="btn" href="#dynamic-posts" data-jump-filter="all">APPLICATION DESK ↗</a></div>
  <div class="opportunity-grid" id="allCompetitionCards"></div>
 </section>
 
@@ -435,14 +536,25 @@ document.getElementById("quickApply").addEventListener("click",()=>applyTo(appCh
 let soundOn=true,audioCtx;function tap(){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.setValueAtTime(620,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(430,audioCtx.currentTime+.12);g.gain.setValueAtTime(.035,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.15);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.16)}catch(e){}}
 document.addEventListener("click",e=>{if(e.target.closest("button,.btn,.menu-tile"))tap()});
 document.getElementById("soundToggle").onclick=()=>{soundOn=!soundOn;document.getElementById("soundToggle").textContent=soundOn?"♫ SOUND ON":"♫ SOUND OFF"};
-document.getElementById("menuToggle").onclick=()=>document.getElementById("navlinks").classList.toggle("open");
-document.querySelectorAll("#navlinks a").forEach(a=>a.onclick=()=>document.getElementById("navlinks").classList.remove("open"));
+const menuToggle=document.getElementById("menuToggle");
+const navLinks=document.getElementById("navlinks");
+function setMobileMenu(open){
+  if(!menuToggle||!navLinks)return;
+  navLinks.classList.toggle("open",open);
+  menuToggle.setAttribute("aria-expanded",String(open));
+  menuToggle.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");
+}
+menuToggle?.addEventListener("click",()=>setMobileMenu(!navLinks.classList.contains("open")));
+navLinks?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>setMobileMenu(false)));
+document.addEventListener("click",event=>{if(navLinks?.classList.contains("open")&&!event.target.closest(".nav"))setMobileMenu(false)});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")setMobileMenu(false)});
+window.addEventListener("resize",()=>{if(window.innerWidth>760)setMobileMenu(false)});
 document.getElementById("paletteSelect").onchange=e=>document.body.dataset.theme=e.target.value;
 document.getElementById("modeSelect").onchange=e=>document.body.dataset.mode=e.target.value;
 document.getElementById("matchBtn").onclick=()=>{const v=document.getElementById("interest").value;const m={voice:"The Voice Throne — warm up your voice, try a hosting prompt and record a short introduction.",learn:"The Scholar's Court — choose a learning path and build one useful skill at a time.",network:"Find Your Orbit — start with a community conversation and discover shared interests.",build:"The Founder's Forge — sketch a small idea, find a collaborator and test it."};document.getElementById("matchAnswer").textContent=m[v]||"Choose an interest to reveal your suggested starting point."};
 document.getElementById("memberLogin").onclick=()=>document.getElementById("memberResult").textContent="Secure login is not connected. No password has been requested or stored. Connect Firebase, Supabase or another trusted identity provider before launch.";
 document.getElementById("teamLogin").onclick=()=>document.getElementById("teamResult").textContent="Admin and team access must be implemented server-side with role-based permissions. This page intentionally does not expose an insecure shared password.";
-document.getElementById("prepareContact").onclick=()=>{const n=document.getElementById("contactName").value.trim(),e=document.getElementById("contactEmail").value.trim(),m=document.getElementById("contactMessage").value.trim();if(!n||!e||!m){document.getElementById("contactResult").textContent="Please complete all fields.";return}if(!CONFIG.contactEmail){document.getElementById("contactResult").textContent="Contact form prepared, but no receiving email is configured. Add the official team email in CONFIG.contactEmail.";return}location.href="mailto:"+CONFIG.contactEmail+"?subject="+encodeURIComponent("InteractUp enquiry from "+n)+"&body="+encodeURIComponent("Name: "+n+"\nEmail: "+e+"\n\n"+m)};
+document.getElementById("prepareContact").onclick=()=>{}; // Firebase handler is attached below.
 const wa=document.getElementById("whatsappLink"),li=document.getElementById("linkedinLink");if(CONFIG.whatsappGroupUrl)wa.href=CONFIG.whatsappGroupUrl;else wa.onclick=e=>{e.preventDefault();alert("Add the official WhatsApp group URL in CONFIG.")};if(CONFIG.linkedinPageUrl)li.href=CONFIG.linkedinPageUrl;else li.onclick=e=>{e.preventDefault();alert("Add the official LinkedIn URL in CONFIG.")};
 /* Voice Throne recorder: audio is local to this browser; transcript recognition varies by browser. */
 let recorder,stream,chunks=[],recordedBlob=null,startedAt=0,recognition=null;
@@ -561,11 +673,7 @@ document.getElementById("clearTranscript").onclick=()=>{document.getElementById(
   $("portfolioResult").textContent="Your draft is ready. Review it and make sure every detail is accurate before posting.";
  });
  $("copyPortfolio")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("portfolioOutput").value);$("portfolioResult").textContent="Post copied."}catch(e){$("portfolioOutput").select();$("portfolioResult").textContent="Select and copy the text manually."}});
- $("newsletterBtn")?.addEventListener("click",()=>{
-  const email=$("newsletterEmail").value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$("newsletterResult").textContent="Enter a valid email address.";return}
-  if(CONFIG.contactEmail){location.href="mailto:"+CONFIG.contactEmail+"?subject="+encodeURIComponent("InteractUp Herald subscription request")+"&body="+encodeURIComponent("Please add this email to the newsletter list: "+email)}
-  else $("newsletterResult").textContent="Your address is not sent or stored. Add the official newsletter Google Form or mailing-list endpoint to enable subscriptions.";
- });
+ // Newsletter subscriptions are saved to Firebase by the backend module below.
  // The current official community and company page are linked from the published InteractUp site.
 })();
 
@@ -672,7 +780,6 @@ const intro=document.getElementById("intro");function closeIntro(){if(!intro||in
  render();
 })();
 </script>
-  <script type="module" src="ticker.js"></script>
 <script>
   // Auto-hide expired ones
   const today = new Date().toISOString().split('T')[0];
@@ -681,29 +788,195 @@ const intro=document.getElementById("intro");function closeIntro(){if(!intro||in
   });
 </script>
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, collection, getDocs, orderBy, query } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-  const firebaseConfig = {
-    apiKey: "AIzaSyBwZadOqb-8DpYFqy6edMsk3MuDdXhHjmE",
-    authDomain: "interactup-e8fad.firebaseapp.com",
-    projectId: "interactup-e8fad",
-    storageBucket: "interactup-e8fad.firebasestorage.app",
-    messagingSenderId: "886766041255",
-    appId: "1:886766041255:web:51a009f57c947d13fb8382",
-  };
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-  const container = document.createElement("div");
-  container.id = "dynamic-posts";
-  document.body.prepend(container);
-  const snap = await getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc")));
-  const today = new Date().toISOString().split('T')[0];
-  snap.forEach((d) => {
-    const p = d.data();
-    if (p.deadline < today) return;
-    const card = document.createElement("div");
-    card.innerHTML = `<div style="background:white;padding:20px;border-radius:16px;margin:16px"><h3>${p.title}</h3><p>${p.description}</p><p>Deadline: ${p.deadline}</p><a href="${p.formLink}" target="_blank" style="display:block;background:black;color:white;text-align:center;padding:10px;border-radius:10px;margin-top:10px">Quick Apply</a></div>`;
-    container.appendChild(card);
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, addDoc, serverTimestamp, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBwZadOqb-8DpYFqy6edMsk3MuDdXHhJhmE",
+  authDomain: "interactup-e8fad.firebaseapp.com",
+  projectId: "interactup-e8fad",
+  storageBucket: "interactup-e8fad.firebasestorage.app",
+  messagingSenderId: "886766041255",
+  appId: "1:886766041255:web:51a009f57c947d13fb8382"
+};
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const today = new Date().toLocaleDateString("en-CA");
+const postsContainer = document.getElementById("dynamic-posts");
+const noticeContainer = document.getElementById("royalNoticeList");
+const filterContainer = document.getElementById("livePostFilters");
+let livePosts = [];
+let liveNotices = [];
+let selectedFilter = "all";
+
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+const normalizeCategory = (raw, title="", desc="") => {
+  const v = String(raw || "").trim().toLowerCase().replace(/[_\s-]+/g," ");
+  const hay = (v+" "+title+" "+desc).toLowerCase();
+  if (/\bhackathon(s)?\b/.test(hay)) return "hackathon";
+  if (/\bintern(ship|ships)?\b/.test(hay)) return "internship";
+  if (/\bvolunteer(ing)?\b/.test(hay)) return "volunteering";
+  if (/\bcompetitions?\b|\bcontest(s)?\b|\bchallenge(s)?\b/.test(hay)) return "competition";
+  if (["competition","hackathon","internship","volunteering","other"].includes(v)) return v;
+  return "other";
+};
+const isExpired = deadline => Boolean(deadline && deadline < today);
+const safeExternal = value => {
+  try { const u = new URL(String(value || "")); return u.protocol === "https:" || u.protocol === "http:" ? u.href : ""; }
+  catch { return ""; }
+};
+
+function renderAnnouncementTicker() {
+  const track = document.getElementById("announcementTrack");
+  if (!track) return;
+  const entries = [
+    ...liveNotices.map(n => ({title:n.title || "Announcement", link:safeExternal(n.link) || "#announcements"})),
+    ...livePosts.map(p => ({title:p.title || "Opportunity", link:p.link || "#dynamic-posts"}))
+  ];
+  track.replaceChildren();
+  const source = entries.length ? entries : [{title:"NO NEW LIVE ANNOUNCEMENTS RIGHT NOW",link:"#dynamic-posts"}];
+  for (let copy=0; copy<2; copy++) source.forEach(entry => {
+    const a=document.createElement("a");
+    a.textContent="🟢 LIVE · "+entry.title;
+    a.href=entry.link;
+    if (/^https?:\/\//i.test(entry.link)) {a.target="_blank";a.rel="noopener noreferrer";}
+    track.appendChild(a);
   });
+}
+function renderPosts(filter=selectedFilter) {
+  if (!postsContainer) return;
+  selectedFilter=filter;
+  postsContainer.replaceChildren();
+  const filtered=livePosts.filter(p=>filter==="all" || p.category===filter);
+  if (!filtered.length) {
+    const empty=document.createElement("p");
+    empty.className="live-empty";
+    empty.textContent="No active "+(filter==="all"?"opportunities":filter)+" entries right now.";
+    postsContainer.appendChild(empty); return;
+  }
+  filtered.forEach(post=>{
+    const card=document.createElement("article");
+    card.className="live-post-card";
+    const categoryLabel=post.category.toUpperCase();
+    card.innerHTML=`
+      <div class="live-post-status"><span class="live-blink"></span>LIVE <span>• ${escapeHTML(categoryLabel)}</span></div>
+      <h3>${escapeHTML(post.title)}</h3>
+      <p class="live-post-desc">${escapeHTML(post.desc)}</p>
+      <div class="live-post-deadline">${post.deadline ? "DEADLINE: "+escapeHTML(post.deadline) : "DEADLINE: NOT SPECIFIED"}</div>
+      <div class="live-post-actions">
+        <button class="live-post-details" type="button">VIEW DETAILS</button>
+        <a class="live-post-apply" ${post.link ? `href="${escapeHTML(post.link)}" target="_blank" rel="noopener noreferrer"` : 'aria-disabled="true"'}>QUICK APPLY →</a>
+      </div>`;
+    card.querySelector(".live-post-details").addEventListener("click",()=>{
+      const details=document.createElement("dialog");
+      details.className="live-post-dialog";
+      details.innerHTML=`<div class="live-post-card"><button class="live-post-dialog-close" type="button" aria-label="Close">✕</button><div class="live-post-status"><span class="live-blink"></span>LIVE • ${escapeHTML(categoryLabel)}</div><h3>${escapeHTML(post.title)}</h3><p class="live-post-desc">${escapeHTML(post.desc)}</p><div class="live-post-deadline">${post.deadline ? "DEADLINE: "+escapeHTML(post.deadline) : "NO DEADLINE SPECIFIED"}</div>${post.link?`<a class="live-post-apply" href="${escapeHTML(post.link)}" target="_blank" rel="noopener noreferrer">OFFICIAL WEBSITE / APPLY ↗</a>`:""}</div>`;
+      document.body.appendChild(details);
+      details.showModal();
+      details.querySelector("button").addEventListener("click",()=>details.close());
+      details.addEventListener("close",()=>details.remove(),{once:true});
+    });
+    postsContainer.appendChild(card);
+  });
+}
+filterContainer?.addEventListener("click",event=>{
+  const btn=event.target.closest("[data-live-filter]");
+  if(!btn)return;
+  filterContainer.querySelectorAll("[data-live-filter]").forEach(b=>b.classList.toggle("active",b===btn));
+  renderPosts(btn.dataset.liveFilter);
+});
+document.querySelectorAll("[data-jump-filter]").forEach(link=>{
+  link.addEventListener("click",()=>{
+    const f=link.dataset.jumpFilter || "all";
+    const btn=filterContainer?.querySelector(`[data-live-filter="${f}"]`);
+    if(btn){filterContainer.querySelectorAll("[data-live-filter]").forEach(b=>b.classList.toggle("active",b===btn));renderPosts(f);}
+  });
+});
+async function loadPosts(){
+  if(!postsContainer)return;
+  try{
+    postsContainer.innerHTML='<p class="live-loading">Loading live competitions and opportunities…</p>';
+    const snap=await getDocs(query(collection(db,"posts"),where("published","==",true)));
+    livePosts=snap.docs.map(d=>{
+      const p=d.data()||{};
+      const title=p.title||p.name||"Untitled opportunity";
+      const desc=p.description||p.desc||p.text||p.details||"Details will be updated by the organiser.";
+      const link=safeExternal(p.formLink||p.applyLink||p.link||p.url||"");
+      return {id:d.id,title,desc,link,category:normalizeCategory(p.category||p.type,title,desc),deadline:p.deadline||""};
+    }).filter(p=>!isExpired(p.deadline));
+    renderPosts("all");
+    renderAnnouncementTicker();
+  }catch(e){
+    console.error("Posts load failed",e);
+    postsContainer.innerHTML=`<p class="live-error">Unable to load live opportunities: ${escapeHTML(e.message)}</p>`;
+  }
+}
+async function loadNotices(){
+  if(!noticeContainer){renderAnnouncementTicker();return;}
+  try{
+    const snap=await getDocs(query(collection(db,"notices"),where("published","==",true)));
+    liveNotices=snap.docs.map(d=>({...d.data(),id:d.id})).filter(n=>!isExpired(n.deadline));
+    noticeContainer.replaceChildren();
+    liveNotices.forEach(n=>{
+      const card=document.createElement("article");card.className="notice-item";
+      const badge=document.createElement("div");badge.className="notice-meta";badge.innerHTML='<span class="live-dot"></span> LIVE';
+      const title=document.createElement("h3");title.textContent=n.title||"Notice";
+      const body=document.createElement("p");body.textContent=n.text||n.description||"";
+      card.append(badge,title,body);
+      if(n.deadline){const dl=document.createElement("div");dl.className="notice-meta";dl.textContent="DEADLINE: "+n.deadline;card.append(dl);}
+      if(n.link){const a=document.createElement("a");a.className="btn";a.href=safeExternal(n.link)||"#";a.target="_blank";a.rel="noopener noreferrer";a.textContent="VIEW NOTICE ↗";card.append(a);}
+      noticeContainer.append(card);
+    });
+    if(!liveNotices.length)noticeContainer.innerHTML='<p class="live-empty">No live notices at the moment.</p>';
+    renderAnnouncementTicker();
+  }catch(e){console.error("Notices load failed",e);noticeContainer.innerHTML=`<p class="live-error">Unable to load notices: ${escapeHTML(e.message)}</p>`;}
+}
+loadPosts();loadNotices();
+
+// CONTACT FORM: save enquiries in Firestore instead of requiring a configured email address.
+document.getElementById("prepareContact")?.addEventListener("click", async (event)=>{
+  event.preventDefault();
+  const name=document.getElementById("contactName")?.value.trim()||"";
+  const email=document.getElementById("contactEmail")?.value.trim()||"";
+  const message=document.getElementById("contactMessage")?.value.trim()||"";
+  const result=document.getElementById("contactResult");
+  const button=document.getElementById("prepareContact");
+  if(!name||!email||!message){if(result)result.textContent="Please complete all fields.";return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){if(result)result.textContent="Please enter a valid email address.";return;}
+  button.disabled=true;
+  if(result)result.textContent="Sending your message…";
+  try{
+    await addDoc(collection(db,"contactMessages"),{name,email,message,createdAt:serverTimestamp(),status:"new"});
+    if(result)result.textContent="Thank you! Your message has been sent to the InteractUp team.";
+    document.getElementById("contactName").value="";
+    document.getElementById("contactEmail").value="";
+    document.getElementById("contactMessage").value="";
+  }catch(error){
+    console.error("Contact submission failed",error);
+    if(result)result.textContent="Message could not be saved. Please try again later.";
+  }finally{button.disabled=false;}
+});
+
+// NEWSLETTER: persist subscriptions in Firestore.
+document.getElementById("newsletterBtn")?.addEventListener("click",async ()=>{
+  const field=document.getElementById("newsletterEmail");
+  const result=document.getElementById("newsletterResult");
+  const email=field?.value.trim()||"";
+  const button=document.getElementById("newsletterBtn");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){if(result)result.textContent="Enter a valid email address.";return;}
+  if(button)button.disabled=true;
+  if(result)result.textContent="Submitting subscription…";
+  try{
+    await addDoc(collection(db,"newsletterSubscribers"),{email,createdAt:serverTimestamp(),status:"subscribed"});
+    if(result)result.textContent="You are subscribed to the InteractUp newsletter.";
+    if(field)field.value="";
+  }catch(error){
+    console.error("Newsletter subscription failed",error);
+    if(result)result.textContent="Subscription could not be saved. Please try again later.";
+  }finally{if(button)button.disabled=false;}
+});
 </script>
+<script type="module" src="backend-ui.js"></script>
 </body></html>
