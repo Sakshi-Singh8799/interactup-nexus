@@ -1,22 +1,221 @@
-// InteractUp Firebase UI bridge. Load as <script type="module" src="backend-ui.js"></script>
-import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getFirestore,collection,doc,getDoc,onSnapshot,query,where,orderBy,addDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import {getStorage,ref,uploadBytes,getDownloadURL} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
-const config={apiKey:'AIzaSyBwZadOqb-8DpYFqy6edMsk3MuDdXHhJhmE',authDomain:'interactup-e8fad.firebaseapp.com',projectId:'interactup-e8fad',storageBucket:'interactup-e8fad.firebasestorage.app',messagingSenderId:'886766041255',appId:'1:886766041255:web:51a009f57c947d13fb8382'};
-const app=getApps().length?getApp():initializeApp(config),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app);
-const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const today=()=>new Date().toLocaleDateString('en-CA');
-function mount(id,html){const el=$(id);if(el)el.innerHTML=html;}
-// Login form: email/password per member. No public self-registration.
-const memberPanel=$('members'); if(memberPanel){const grid=memberPanel.querySelector('.grid'); if(grid){const team=grid.children[1]; if(team){team.innerHTML=`<h3>TEAM / ADMIN ACCESS</h3><label for="iuTeamEmail">EMAIL ADDRESS</label><input class="field" id="iuTeamEmail" type="email" autocomplete="username" placeholder="team member email"><label for="iuTeamPassword">PASSWORD</label><input class="field" id="iuTeamPassword" type="password" autocomplete="current-password" placeholder="Your password"><button class="btn" id="iuTeamSignIn">SIGN IN</button><button class="btn" id="iuTeamGoogleSignIn" type="button">CONTINUE WITH GOOGLE</button><button class="btn" id="iuTeamSignOut" hidden>SIGN OUT</button><div class="result" id="teamResult" aria-live="polite">Approved team accounts only.</div>`;}}}
-$('iuTeamSignIn')?.addEventListener('click',async()=>{const email=$('iuTeamEmail').value.trim(),password=$('iuTeamPassword').value;const out=$('teamResult');try{await signInWithEmailAndPassword(auth,email,password);out.textContent='Checking Team access…';}catch(e){out.textContent='Sign-in failed. Check your credentials or ask Admin to approve your account.';}});
-$('iuTeamGoogleSignIn')?.addEventListener('click',async()=>{const out=$('teamResult');try{out.textContent='Opening Google sign-in…';await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){out.textContent='Google sign-in failed. Please try again or ask Admin to approve this account.';}});
-$('iuTeamSignOut')?.addEventListener('click',()=>signOut(auth));
-onAuthStateChanged(auth,async user=>{const out=$('teamResult');if(!user){if(out)out.textContent='Sign in with your approved team email and password.';$('iuTeamSignOut')?.setAttribute('hidden','');return;}try{const token=await user.getIdTokenResult(true);if(!token.claims.team&&!token.claims.admin){await signOut(auth);if(out)out.textContent='This account is not approved for Team Workspace.';return;}if(out)out.textContent=token.claims.admin?'Admin access verified.':'Team access verified.';$('iuTeamSignOut')?.removeAttribute('hidden');const w=$('iuTeamWorkspace');if(w)w.hidden=false;}catch(e){if(out)out.textContent='Could not verify access.';}});
-// Live public data collections.
-function watchPublic(col,render){onSnapshot(query(collection(db,col),where('published','==',true)),snap=>render(snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.deadline||x.deadline>=today())),e=>console.error(col,e));}
-watchPublic('teamProfiles',items=>mount('iuTeamProfiles',items.map(x=>`<article class="panel"><img src="${esc(x.photoUrl)}" alt="${esc(x.name)}" style="width:100%;max-width:180px;aspect-ratio:3/4;object-fit:cover;border-radius:12px"><h3>${esc(x.name)}</h3><b>${esc(x.role)}</b><p>${esc(x.bio)}</p><small>${esc(x.tenure||'')}</small></article>`).join('')||'<p>Team profiles will appear here.</p>'));
-watchPublic('gallery',items=>mount('iuGalleryGrid',items.map(x=>x.kind==='video'?`<article class="panel"><video controls playsinline src="${esc(x.url)}" style="width:100%;border-radius:12px"></video><h3>${esc(x.title)}</h3><p>${esc(x.description)}</p></article>`:`<article class="panel"><img src="${esc(x.url)}" alt="${esc(x.title)}" style="width:100%;border-radius:12px"><h3>${esc(x.title)}</h3><p>${esc(x.description)}</p></article>`).join('')||'<p>Gallery stories will appear here.</p>'));
-watchPublic('leaderboard',items=>mount('iuLeaderboard',items.sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,10).map((x,i)=>`<article class="panel"><b>#${i+1} ${esc(x.name)}</b><span style="float:right">${Number(x.points||0).toLocaleString()} pts</span><p>${esc(x.achievement||'')}</p></article>`).join('')||'<p>Leaderboard updates will appear here.</p>'));
-onSnapshot(collection(db,'legacyVault'),snap=>{const data={};snap.docs.forEach(d=>data[d.id]=d.data());const el=$('iuLegacyNumbers');if(el)el.innerHTML=['community','campuses','showcases'].map((k,i)=>`<article class="panel"><strong style="font-size:2rem">${esc(data[k]?.value??['6,000+','45+','120+'][i])}</strong><p>${esc(data[k]?.label??['COMMUNITY MEMBERS','CAMPUSES & REACH','SHOWCASES'][i])}</p></article>`).join('');});
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InteractUp - Admin Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>body{font-family:'Plus Jakarta Sans',sans-serif;background:#f8fafc}</style>
+</head>
+<body>
+<div id="loginBox" class="min-h-screen flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl shadow-xl p-8 w-full max-w-md text-center">
+    <h1 class="text-2xl font-extrabold">InteractUp Admin</h1>
+    <p class="text-slate-500 text-sm mt-1">Only authorised admin Gmail can log in</p>
+    <div class="mt-6 space-y-3 text-left">
+      <label class="block text-xs font-bold text-slate-500" for="adminEmailInput">ADMIN EMAIL</label>
+      <input id="adminEmailInput" type="email" autocomplete="username" placeholder="Admin email address" class="w-full border rounded-xl p-3">
+      <label class="block text-xs font-bold text-slate-500" for="adminPasswordInput">PASSWORD</label>
+      <input id="adminPasswordInput" type="password" autocomplete="current-password" placeholder="Password" class="w-full border rounded-xl p-3">
+      <button id="emailLoginBtn" type="button" class="w-full bg-slate-800 text-white py-3 rounded-xl font-bold">Login with Email &amp; Password</button>
+      <button id="loginBtn" type="button" class="w-full bg-black text-white py-3 rounded-xl font-bold">Login with Google</button>
+    </div>
+    <p id="loginMsg" role="status" class="text-red-500 text-sm mt-3"></p>
+  </div>
+</div>
+<div id="adminBox" class="hidden max-w-6xl mx-auto p-4 md:p-8">
+  <div class="flex justify-between items-center mb-6">
+    <div><h1 class="text-2xl font-extrabold">Admin Dashboard</h1><p id="adminEmail" class="text-sm text-slate-500"></p></div>
+    <button id="logoutBtn" class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-bold">Logout</button>
+  </div>
+  <div class="grid md:grid-cols-3 gap-6">
+    <div class="md:col-span-2 space-y-6">
+      <section class="bg-white rounded-3xl shadow p-6">
+        <h2 class="font-bold text-lg mb-4">Add New Post</h2>
+        <form id="postForm" class="space-y-3">
+          <label class="block text-xs font-bold text-slate-500" for="postTitle">TITLE</label>
+          <input id="postTitle" required maxlength="160" placeholder="Title" class="w-full border rounded-xl p-3">
+          <label class="block text-xs font-bold text-slate-500" for="postDesc">DESCRIPTION</label>
+          <textarea id="postDesc" required rows="3" placeholder="Description" class="w-full border rounded-xl p-3"></textarea>
+          <label class="block text-xs font-bold text-slate-500" for="postCategory">CATEGORY</label>
+          <select id="postCategory" required class="w-full border rounded-xl p-3">
+            <option value="competition">Competition</option><option value="hackathon">Hackathon</option>
+            <option value="internship">Internship</option><option value="volunteering">Volunteering</option>
+            <option value="other">Other</option><option value="notice">Notice</option>
+          </select>
+          <label class="block text-xs font-bold text-slate-500" for="postDeadline">DEADLINE</label>
+          <input id="postDeadline" required type="date" class="w-full border rounded-xl p-3">
+          <label class="block text-xs font-bold text-slate-500" for="postLink">FORM LINK</label>
+          <input id="postLink" required type="url" placeholder="https://..." class="w-full border rounded-xl p-3">
+          <button id="publishBtn" type="submit" class="w-full bg-black text-white py-3 rounded-xl font-bold">Publish Post →</button>
+          <p id="saveMsg" role="status" class="text-sm mt-2"></p>
+        </form>
+      </section>
+      <section class="bg-white rounded-3xl shadow p-6">
+        <h2 class="font-bold text-lg mb-4">Add Notice</h2>
+        <form id="noticeForm" class="space-y-3">
+          <label class="block text-xs font-bold text-slate-500" for="noticeTitle">TITLE</label>
+          <input id="noticeTitle" required maxlength="160" placeholder="Notice title" class="w-full border rounded-xl p-3">
+          <label class="block text-xs font-bold text-slate-500" for="noticeText">TEXT</label>
+          <textarea id="noticeText" required rows="3" placeholder="Notice text" class="w-full border rounded-xl p-3"></textarea>
+          <label class="block text-xs font-bold text-slate-500" for="noticeDeadline">DEADLINE</label>
+          <input id="noticeDeadline" required type="date" class="w-full border rounded-xl p-3">
+          <button type="submit" class="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold">Publish Notice →</button>
+          <p id="noticeMsg" role="status" class="text-sm mt-2"></p>
+        </form>
+      </section>
+      <section class="bg-white rounded-3xl shadow p-6">
+        <h2 class="font-bold text-lg mb-4">Ticker Text</h2>
+        <input id="tickerInput" placeholder="Ticker text..." class="w-full border rounded-xl p-3 mb-3">
+        <button id="tickerBtn" class="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold">Update Ticker</button>
+        <p id="tickerMsg" class="text-sm mt-2"></p>
+      </section>
+    </div>
+    <aside class="bg-white rounded-3xl shadow p-6">
+      <h2 class="font-bold text-lg mb-4">Published Posts</h2><div id="postsList" class="space-y-3 text-sm">Loading...</div>
+      <hr class="my-6"><h2 class="font-bold text-lg mb-4">Published Notices</h2><div id="noticesList" class="space-y-3 text-sm">Loading...</div>
+    </aside>
+  </div>
+</div>
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyBwZadOqb-8DpYFqy6edMsk3MuDdXHhJhmE",
+  authDomain: "interactup-e8fad.firebaseapp.com",
+  projectId: "interactup-e8fad",
+  storageBucket: "interactup-e8fad.firebasestorage.app",
+  messagingSenderId: "886766041255",
+  appId: "1:886766041255:web:51a009f57c947d13fb8382"
+};
+const ADMIN_EMAIL = "9560sakshisinghrajput@gmail.com";
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const auth = getAuth(app), db = getFirestore(app), provider = new GoogleAuthProvider();
+const functions = getFunctions(app, "us-central1");
+const claimOwnerAdmin = httpsCallable(functions, "claimOwnerAdmin");
+const $ = id => document.getElementById(id);
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+}[ch]));
+$("loginBtn").addEventListener("click", async () => {
+  $("loginMsg").textContent = "";
+  try { await signInWithPopup(auth, provider); }
+  catch (error) { $("loginMsg").textContent = "Google sign-in failed: " + error.message; }
+});
+$("emailLoginBtn").addEventListener("click", async () => {
+  $("loginMsg").textContent = "";
+  const email = $("adminEmailInput").value.trim();
+  const password = $("adminPasswordInput").value;
+  if (!email || !password) { $("loginMsg").textContent = "Enter your admin email and password."; return; }
+  try { await signInWithEmailAndPassword(auth, email, password); }
+  catch (error) { $("loginMsg").textContent = "Email sign-in failed. Check the email and password, and confirm Email/Password sign-in is enabled in Firebase."; }
+});
+$("logoutBtn").addEventListener("click", () => signOut(auth));
+let dashboardLoadedFor = null;
+onAuthStateChanged(auth, async user => {
+  $("adminBox").classList.add("hidden");
+  $("loginBox").classList.remove("hidden");
+  if (!user) { dashboardLoadedFor = null; return; }
+  if (String(user.email || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+    $("loginMsg").textContent = "Access denied — this account is not the configured Admin email.";
+    await signOut(auth);
+    return;
+  }
+  $("loginMsg").textContent = "Verifying Admin permission…";
+  try {
+    let token = await user.getIdTokenResult(true);
+    if (token.claims.admin !== true) {
+      $("loginMsg").textContent = "Activating owner Admin permission…";
+      await claimOwnerAdmin();
+      await user.getIdToken(true);
+      token = await user.getIdTokenResult(true);
+    }
+    if (token.claims.admin !== true) throw new Error("Admin permission was not returned. Please sign out and sign in again.");
+    $("loginMsg").textContent = "";
+    $("loginBox").classList.add("hidden");
+    $("adminBox").classList.remove("hidden");
+    $("adminEmail").textContent = user.email;
+    if (dashboardLoadedFor !== user.uid) {
+      dashboardLoadedFor = user.uid;
+      await Promise.all([loadPosts(), loadNotices(), loadTicker()]);
+    }
+  } catch (error) {
+    console.error("Admin verification failed:", error);
+    $("loginMsg").textContent = "Admin verification failed: " + (error.message || "Unknown error") + ". Confirm the claimOwnerAdmin Cloud Function is deployed, then sign in again.";
+    await signOut(auth);
+  }
+});
+$("postForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const data = {
+    title: $("postTitle").value.trim(), desc: $("postDesc").value.trim(),
+    category: $("postCategory").value, deadline: $("postDeadline").value,
+    link: $("postLink").value.trim(), createdAt: new Date().toISOString()
+  };
+  try {
+    new URL(data.link);
+    $("publishBtn").disabled = true;
+    await addDoc(collection(db, "posts"), data);
+    $("saveMsg").textContent = "Post published successfully."; $("postForm").reset(); await loadPosts();
+  } catch (error) { $("saveMsg").textContent = "Could not publish post: " + error.message; }
+  finally { $("publishBtn").disabled = false; }
+});
+$("noticeForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const data = {title:$("noticeTitle").value.trim(), text:$("noticeText").value.trim(),
+    deadline:$("noticeDeadline").value, createdAt:new Date().toISOString()};
+  try {
+    const button = $("noticeForm").querySelector('button[type="submit"]'); button.disabled = true;
+    await addDoc(collection(db, "notices"), data);
+    $("noticeMsg").textContent = "Notice published successfully."; $("noticeForm").reset(); await loadNotices();
+  } catch (error) { $("noticeMsg").textContent = "Could not publish notice: " + error.message; }
+  finally { $("noticeForm").querySelector('button[type="submit"]').disabled = false; }
+});
+async function loadPosts() {
+  const list = $("postsList");
+  try {
+    const snapshot = await getDocs(collection(db, "posts")); list.replaceChildren();
+    if (snapshot.empty) { list.textContent = "No posts yet."; return; }
+    snapshot.forEach(item => {
+      const post = item.data(), row = document.createElement("div");
+      row.className = "border rounded-xl p-3 flex justify-between gap-2 items-start";
+      row.innerHTML = `<div class="min-w-0"><b>${escapeHTML(post.title)}</b><br><span class="text-slate-500">${escapeHTML(post.category)} · Deadline: ${escapeHTML(post.deadline)}</span></div><button class="text-red-500 font-bold shrink-0" type="button">Delete</button>`;
+      row.querySelector("button").addEventListener("click", async () => {
+        if (!confirm("Delete this post?")) return;
+        try { await deleteDoc(doc(db,"posts",item.id)); await loadPosts(); } catch(error) { alert("Delete failed: "+error.message); }
+      });
+      list.appendChild(row);
+    });
+  } catch(error) { list.textContent = "Unable to load posts: "+error.message; }
+}
+async function loadNotices() {
+  const list = $("noticesList");
+  try {
+    const snapshot = await getDocs(collection(db,"notices")); list.replaceChildren();
+    if (snapshot.empty) { list.textContent = "No notices yet."; return; }
+    snapshot.forEach(item => {
+      const notice=item.data(), row=document.createElement("div");
+      row.className="border rounded-xl p-3 flex justify-between gap-2 items-start";
+      row.innerHTML=`<div class="min-w-0"><b>${escapeHTML(notice.title)}</b><br><span class="text-slate-500">Deadline: ${escapeHTML(notice.deadline)}</span></div><button class="text-red-500 font-bold shrink-0" type="button">Delete</button>`;
+      row.querySelector("button").addEventListener("click",async()=>{
+        if(!confirm("Delete this notice?"))return;
+        try{await deleteDoc(doc(db,"notices",item.id));await loadNotices();}catch(error){alert("Delete failed: "+error.message);}
+      });
+      list.appendChild(row);
+    });
+  } catch(error) { list.textContent="Unable to load notices: "+error.message; }
+}
+$("tickerBtn").addEventListener("click",async()=>{
+  try{await setDoc(doc(db,"settings","ticker"),{text:$("tickerInput").value});$("tickerMsg").textContent="Ticker updated.";}
+  catch(error){$("tickerMsg").textContent="Ticker update failed: "+error.message;}
+});
+async function loadTicker(){
+  try{const snapshot=await getDoc(doc(db,"settings","ticker"));if(snapshot.exists())$("tickerInput").value=snapshot.data().text||"";}
+  catch(error){$("tickerMsg").textContent="Could not load ticker: "+error.message;}
+}
+</script>
+</body>
+</html>
