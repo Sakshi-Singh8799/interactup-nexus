@@ -12,23 +12,18 @@
 <div id="loginBox" class="min-h-screen flex items-center justify-center p-4">
   <div class="bg-white rounded-3xl shadow-xl p-8 w-full max-w-md text-center">
     <h1 class="text-2xl font-extrabold">InteractUp Admin</h1>
-    <p class="text-slate-500 text-sm mt-1">Only authorised admin Gmail can log in</p>
-    <div class="mt-6 space-y-3 text-left">
-      <label class="block text-xs font-bold text-slate-500" for="adminEmailInput">ADMIN EMAIL</label>
-      <input id="adminEmailInput" type="email" autocomplete="username" placeholder="Admin email address" class="w-full border rounded-xl p-3">
-      <label class="block text-xs font-bold text-slate-500" for="adminPasswordInput">PASSWORD</label>
-      <input id="adminPasswordInput" type="password" autocomplete="current-password" placeholder="Password" class="w-full border rounded-xl p-3">
-      <button id="emailLoginBtn" type="button" class="w-full bg-slate-800 text-white py-3 rounded-xl font-bold">Login with Email &amp; Password</button>
-      <button id="loginBtn" type="button" class="w-full bg-black text-white py-3 rounded-xl font-bold">Login with Google</button>
-    </div>
-    <p id="loginMsg" role="status" class="text-red-500 text-sm mt-3"></p>
+    <p class="text-slate-500 text-sm mt-1">Only the authorised owner Google account can log in</p>
+    <button id="loginBtn" class="mt-6 w-full bg-black text-white py-3 rounded-xl font-bold">Login with Google</button>
+    <p id="loginMsg" class="text-red-500 text-sm mt-3"></p>
   </div>
 </div>
+
 <div id="adminBox" class="hidden max-w-6xl mx-auto p-4 md:p-8">
-  <div class="flex justify-between items-center mb-6">
+  <div class="flex justify-between items-center mb-6 gap-3">
     <div><h1 class="text-2xl font-extrabold">Admin Dashboard</h1><p id="adminEmail" class="text-sm text-slate-500"></p></div>
     <button id="logoutBtn" class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-bold">Logout</button>
   </div>
+
   <div class="grid md:grid-cols-3 gap-6">
     <div class="md:col-span-2 space-y-6">
       <section class="bg-white rounded-3xl shadow p-6">
@@ -52,6 +47,7 @@
           <p id="saveMsg" role="status" class="text-sm mt-2"></p>
         </form>
       </section>
+
       <section class="bg-white rounded-3xl shadow p-6">
         <h2 class="font-bold text-lg mb-4">Add Notice</h2>
         <form id="noticeForm" class="space-y-3">
@@ -65,139 +61,128 @@
           <p id="noticeMsg" role="status" class="text-sm mt-2"></p>
         </form>
       </section>
+
       <section class="bg-white rounded-3xl shadow p-6">
         <h2 class="font-bold text-lg mb-4">Ticker Text</h2>
         <input id="tickerInput" placeholder="Ticker text..." class="w-full border rounded-xl p-3 mb-3">
         <button id="tickerBtn" class="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold">Update Ticker</button>
         <p id="tickerMsg" class="text-sm mt-2"></p>
       </section>
+
+      <section class="bg-white rounded-3xl shadow p-6">
+        <h2 class="font-bold text-lg mb-2">Team Access Management</h2>
+        <p class="text-sm text-slate-500 mb-4">Approve a team member by email. They must first have an account in Firebase Authentication.</p>
+        <form id="teamForm" class="flex flex-col sm:flex-row gap-3">
+          <input id="teamEmailInput" required type="email" placeholder="team.member@example.com" class="flex-1 border rounded-xl p-3">
+          <button id="teamAddBtn" class="bg-indigo-600 text-white px-5 py-3 rounded-xl font-bold" type="submit">Grant Access</button>
+        </form>
+        <p id="teamMsg" class="text-sm mt-3" role="status"></p>
+        <div id="teamList" class="space-y-2 mt-4 text-sm">Loading team access…</div>
+      </section>
     </div>
+
     <aside class="bg-white rounded-3xl shadow p-6">
       <h2 class="font-bold text-lg mb-4">Published Posts</h2><div id="postsList" class="space-y-3 text-sm">Loading...</div>
       <hr class="my-6"><h2 class="font-bold text-lg mb-4">Published Notices</h2><div id="noticesList" class="space-y-3 text-sm">Loading...</div>
     </aside>
   </div>
 </div>
+
 <script type="module">
-import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyBwZadOqb-8DpYFqy6edMsk3MuDdXhHjmE",
-  authDomain: "interactup-e8fad.firebaseapp.com",
-  projectId: "interactup-e8fad",
-  storageBucket: "interactup-e8fad.firebasestorage.app",
-  messagingSenderId: "886766041255",
-  appId: "1:886766041255:web:51a009f57c947d13fb8382",
+import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,addDoc,getDocs,deleteDoc,doc,setDoc,getDoc,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyBwZadOqb-8DpYFqy6edMsk3MuDdXhHjmE",
+  authDomain:"interactup-e8fad.firebaseapp.com",
+  projectId:"interactup-e8fad",
+  storageBucket:"interactup-e8fad.firebasestorage.app",
+  messagingSenderId:"886766041255",
+  appId:"1:886766041255:web:51a009f57c947d13fb8382"
 };
-const ADMIN_EMAIL = "9560sakshisinghrajput@gmail.com";
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-const auth = getAuth(app), db = getFirestore(app), provider = new GoogleAuthProvider();
-const functions = getFunctions(app, "us-central1");
-const claimOwnerAdmin = httpsCallable(functions, "claimOwnerAdmin");
-const $ = id => document.getElementById(id);
-const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
-  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-}[ch]));
-$("loginBtn").addEventListener("click", async () => {
-  $("loginMsg").textContent = "";
-  try { await signInWithPopup(auth, provider); }
-  catch (error) { $("loginMsg").textContent = "Google sign-in failed: " + error.message; }
-});
-$("emailLoginBtn").addEventListener("click", async () => {
-  $("loginMsg").textContent = "";
-  const email = $("adminEmailInput").value.trim();
-  const password = $("adminPasswordInput").value;
-  if (!email || !password) { $("loginMsg").textContent = "Enter your admin email and password."; return; }
-  try { await signInWithEmailAndPassword(auth, email, password); }
-  catch (error) { $("loginMsg").textContent = "Email sign-in failed. Check the email and password, and confirm Email/Password sign-in is enabled in Firebase."; }
-});
-$("logoutBtn").addEventListener("click", () => signOut(auth));
-let dashboardLoadedFor = null;
-onAuthStateChanged(auth, async user => {
-  $("adminBox").classList.add("hidden");
-  $("loginBox").classList.remove("hidden");
-  if (!user) { dashboardLoadedFor = null; return; }
-  if (String(user.email || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
-    $("loginMsg").textContent = "Access denied — this account is not the configured Admin email.";
-    await signOut(auth);
-    return;
-  }
-  $("loginMsg").textContent = "Verifying Admin permission…";
-  try {
-    let token = await user.getIdTokenResult(true);
-    if (token.claims.admin !== true) {
-      $("loginMsg").textContent = "Activating owner Admin permission…";
-      await claimOwnerAdmin();
-      await user.getIdToken(true);
-      token = await user.getIdTokenResult(true);
+const ADMIN_EMAIL="9560sakshisinghrajput@gmail.com".toLowerCase();
+const app=getApps().length?getApp():initializeApp(firebaseConfig);
+const auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
+const $=id=>document.getElementById(id);
+const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+
+$("loginBtn").addEventListener("click",async()=>{
+  $("loginMsg").textContent="";
+  try{
+    const result=await signInWithPopup(auth,provider);
+    if((result.user.email||"").toLowerCase()!==ADMIN_EMAIL){
+      await signOut(auth);
+      $("loginMsg").textContent="Access denied. Use the authorised Admin Google account.";
     }
-    if (token.claims.admin !== true) throw new Error("Admin permission was not returned. Please sign out and sign in again.");
-    $("loginMsg").textContent = "";
+  }catch(error){$("loginMsg").textContent="Login failed: "+error.message;}
+});
+$("logoutBtn").addEventListener("click",()=>signOut(auth));
+
+onAuthStateChanged(auth,async user=>{
+  if(user&&(user.email||"").toLowerCase()===ADMIN_EMAIL&&user.emailVerified){
     $("loginBox").classList.add("hidden");
     $("adminBox").classList.remove("hidden");
-    $("adminEmail").textContent = user.email;
-    if (dashboardLoadedFor !== user.uid) {
-      dashboardLoadedFor = user.uid;
-      await Promise.all([loadPosts(), loadNotices(), loadTicker()]);
+    $("adminEmail").textContent=user.email;
+    await Promise.all([loadPosts(),loadNotices(),loadTicker(),loadTeamMembers()]);
+  }else{
+    $("adminBox").classList.add("hidden");
+    $("loginBox").classList.remove("hidden");
+    if(user){
+      $("loginMsg").textContent="This account is not authorised for Admin access.";
+      await signOut(auth);
     }
-  } catch (error) {
-    console.error("Admin verification failed:", error);
-    $("loginMsg").textContent = "Admin verification failed: " + (error.message || "Unknown error") + ". Confirm the claimOwnerAdmin Cloud Function is deployed, then sign in again.";
-    await signOut(auth);
   }
 });
-$("postForm").addEventListener("submit", async event => {
+
+$("postForm").addEventListener("submit",async event=>{
   event.preventDefault();
-  const data = {
-    title: $("postTitle").value.trim(), desc: $("postDesc").value.trim(),
-    category: $("postCategory").value, deadline: $("postDeadline").value,
-    link: $("postLink").value.trim(), createdAt: new Date().toISOString()
-  };
-  try {
-    new URL(data.link);
-    $("publishBtn").disabled = true;
-    await addDoc(collection(db, "posts"), data);
-    $("saveMsg").textContent = "Post published successfully."; $("postForm").reset(); await loadPosts();
-  } catch (error) { $("saveMsg").textContent = "Could not publish post: " + error.message; }
-  finally { $("publishBtn").disabled = false; }
+  const data={title:$("postTitle").value.trim(),desc:$("postDesc").value.trim(),category:$("postCategory").value,
+    deadline:$("postDeadline").value,link:$("postLink").value.trim(),createdAt:new Date().toISOString(),published:true};
+  try{
+    new URL(data.link);$("publishBtn").disabled=true;
+    await addDoc(collection(db,"posts"),data);
+    $("saveMsg").textContent="Post published successfully.";$("postForm").reset();await loadPosts();
+  }catch(error){$("saveMsg").textContent="Could not publish post: "+error.message;}
+  finally{$("publishBtn").disabled=false;}
 });
-$("noticeForm").addEventListener("submit", async event => {
+
+$("noticeForm").addEventListener("submit",async event=>{
   event.preventDefault();
-  const data = {title:$("noticeTitle").value.trim(), text:$("noticeText").value.trim(),
-    deadline:$("noticeDeadline").value, createdAt:new Date().toISOString()};
-  try {
-    const button = $("noticeForm").querySelector('button[type="submit"]'); button.disabled = true;
-    await addDoc(collection(db, "notices"), data);
-    $("noticeMsg").textContent = "Notice published successfully."; $("noticeForm").reset(); await loadNotices();
-  } catch (error) { $("noticeMsg").textContent = "Could not publish notice: " + error.message; }
-  finally { $("noticeForm").querySelector('button[type="submit"]').disabled = false; }
+  const data={title:$("noticeTitle").value.trim(),text:$("noticeText").value.trim(),
+    deadline:$("noticeDeadline").value,createdAt:new Date().toISOString(),published:true};
+  const button=$("noticeForm").querySelector('button[type="submit"]');
+  try{
+    button.disabled=true;await addDoc(collection(db,"notices"),data);
+    $("noticeMsg").textContent="Notice published successfully.";$("noticeForm").reset();await loadNotices();
+  }catch(error){$("noticeMsg").textContent="Could not publish notice: "+error.message;}
+  finally{button.disabled=false;}
 });
-async function loadPosts() {
-  const list = $("postsList");
-  try {
-    const snapshot = await getDocs(collection(db, "posts")); list.replaceChildren();
-    if (snapshot.empty) { list.textContent = "No posts yet."; return; }
-    snapshot.forEach(item => {
-      const post = item.data(), row = document.createElement("div");
-      row.className = "border rounded-xl p-3 flex justify-between gap-2 items-start";
-      row.innerHTML = `<div class="min-w-0"><b>${escapeHTML(post.title)}</b><br><span class="text-slate-500">${escapeHTML(post.category)} · Deadline: ${escapeHTML(post.deadline)}</span></div><button class="text-red-500 font-bold shrink-0" type="button">Delete</button>`;
-      row.querySelector("button").addEventListener("click", async () => {
-        if (!confirm("Delete this post?")) return;
-        try { await deleteDoc(doc(db,"posts",item.id)); await loadPosts(); } catch(error) { alert("Delete failed: "+error.message); }
+
+async function loadPosts(){
+  const list=$("postsList");
+  try{
+    const snapshot=await getDocs(collection(db,"posts"));list.replaceChildren();
+    if(snapshot.empty){list.textContent="No posts yet.";return;}
+    snapshot.forEach(item=>{
+      const post=item.data(),row=document.createElement("div");
+      row.className="border rounded-xl p-3 flex justify-between gap-2 items-start";
+      row.innerHTML=`<div class="min-w-0"><b>${escapeHTML(post.title)}</b><br><span class="text-slate-500">${escapeHTML(post.category)} · Deadline: ${escapeHTML(post.deadline)}</span></div><button class="text-red-500 font-bold shrink-0" type="button">Delete</button>`;
+      row.querySelector("button").addEventListener("click",async()=>{
+        if(!confirm("Delete this post?"))return;
+        try{await deleteDoc(doc(db,"posts",item.id));await loadPosts();}catch(error){alert("Delete failed: "+error.message);}
       });
       list.appendChild(row);
     });
-  } catch(error) { list.textContent = "Unable to load posts: "+error.message; }
+  }catch(error){list.textContent="Unable to load posts: "+error.message;}
 }
-async function loadNotices() {
-  const list = $("noticesList");
-  try {
-    const snapshot = await getDocs(collection(db,"notices")); list.replaceChildren();
-    if (snapshot.empty) { list.textContent = "No notices yet."; return; }
-    snapshot.forEach(item => {
-      const notice=item.data(), row=document.createElement("div");
+async function loadNotices(){
+  const list=$("noticesList");
+  try{
+    const snapshot=await getDocs(collection(db,"notices"));list.replaceChildren();
+    if(snapshot.empty){list.textContent="No notices yet.";return;}
+    snapshot.forEach(item=>{
+      const notice=item.data(),row=document.createElement("div");
       row.className="border rounded-xl p-3 flex justify-between gap-2 items-start";
       row.innerHTML=`<div class="min-w-0"><b>${escapeHTML(notice.title)}</b><br><span class="text-slate-500">Deadline: ${escapeHTML(notice.deadline)}</span></div><button class="text-red-500 font-bold shrink-0" type="button">Delete</button>`;
       row.querySelector("button").addEventListener("click",async()=>{
@@ -206,15 +191,55 @@ async function loadNotices() {
       });
       list.appendChild(row);
     });
-  } catch(error) { list.textContent="Unable to load notices: "+error.message; }
+  }catch(error){list.textContent="Unable to load notices: "+error.message;}
 }
+
 $("tickerBtn").addEventListener("click",async()=>{
-  try{await setDoc(doc(db,"settings","ticker"),{text:$("tickerInput").value});$("tickerMsg").textContent="Ticker updated.";}
-  catch(error){$("tickerMsg").textContent="Ticker update failed: "+error.message;}
+  try{await setDoc(doc(db,"settings","ticker"),{text:$("tickerInput").value});
+    $("tickerMsg").textContent="Ticker updated.";
+  }catch(error){$("tickerMsg").textContent="Ticker update failed: "+error.message;}
 });
 async function loadTicker(){
   try{const snapshot=await getDoc(doc(db,"settings","ticker"));if(snapshot.exists())$("tickerInput").value=snapshot.data().text||"";}
   catch(error){$("tickerMsg").textContent="Could not load ticker: "+error.message;}
+}
+
+// Team members are approved by email; no Cloud Function or custom claims are used.
+$("teamForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const email=$("teamEmailInput").value.trim().toLowerCase();
+  if(!email)return;
+  $("teamAddBtn").disabled=true;
+  try{
+    await setDoc(doc(db,"teamMembers",email),{email,active:true,role:"team",approvedAt:new Date().toISOString()},{merge:true});
+    $("teamMsg").textContent="Team access granted for "+email+".";
+    $("teamForm").reset();await loadTeamMembers();
+  }catch(error){$("teamMsg").textContent="Could not grant access: "+error.message;}
+  finally{$("teamAddBtn").disabled=false;}
+});
+async function loadTeamMembers(){
+  const list=$("teamList");
+  try{
+    const snap=await getDocs(collection(db,"teamMembers"));list.replaceChildren();
+    const members=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.email&&x.email.toLowerCase()!==ADMIN_EMAIL);
+    if(!members.length){list.textContent="No team members approved yet.";return;}
+    members.forEach(member=>{
+      const row=document.createElement("div");
+      row.className="border rounded-xl p-3 flex items-center justify-between gap-2";
+      const label=document.createElement("span");label.textContent=member.email+" · "+(member.active?"Active":"Inactive");
+      const button=document.createElement("button");
+      button.type="button";button.className="text-red-600 font-bold";
+      button.textContent=member.active?"Revoke":"Remove";
+      button.addEventListener("click",async()=>{
+        try{
+          if(member.active)await setDoc(doc(db,"teamMembers",member.id),{email:member.email,active:false,role:"team"},{merge:true});
+          else await deleteDoc(doc(db,"teamMembers",member.id));
+          await loadTeamMembers();
+        }catch(error){$("teamMsg").textContent="Could not update team access: "+error.message;}
+      });
+      row.append(label,button);list.appendChild(row);
+    });
+  }catch(error){list.textContent="Unable to load team members: "+error.message;}
 }
 </script>
 </body>
